@@ -3,885 +3,951 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Shreesha · Frosty-90</title>
-<meta name="description" content="Shreesha's corner of the universe: a journey from a stellar nursery to a black hole, and what I'm building and learning along the way.">
-<meta property="og:title" content="Shreesha · Frosty-90">
-<meta property="og:description" content="A journey outward: nebula, galaxy, black hole, deep field.">
-<meta property="og:image" content="img/carina.jpg">
-<meta name="theme-color" content="#04050A">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%2304050A'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%23F2B36B' stroke-width='3'/%3E%3C/svg%3E">
+<title>M Shreesha · Backend & DevOps</title>
+<meta name="description" content="M Shreesha, third-year student at BITS Pilani. I build systems that hold up when everyone shows up at once: TicketRush, DevOps, MERN, Java and GenAI.">
+<meta property="og:title" content="M Shreesha · Backend & DevOps">
+<meta property="og:description" content="I build systems that hold up when everyone shows up at once.">
+<meta name="theme-color" content="#030308">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23030308'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%237CC4FF' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23FFB870'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.mjs"
 } }
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <style>
-/* Layout: a scroll journey outward from Earth. Full-bleed chapters; 3D panels stick beside the text on wide screens. Deliberately single dark theme: it's space. */
+/* Layout: one fixed WebGL universe behind everything; the camera flies a path as you scroll and lingers at each chapter. Text column left, 3D subject right. Single dark theme by design. */
 :root {
-  --void: #04050A;
-  --deep: #090B14;
-  --line: rgba(238, 241, 247, 0.12);
-  --star: #EEF1F7;
-  --dust: #9EA5B8;
-  --gold: #F2B36B;
-  --gold-soft: rgba(242, 179, 107, 0.14);
-  --display: "Unbounded", "Segoe UI", system-ui, sans-serif;
+  --void: #030308;
+  --ink: #EDEFF5;
+  --dim: #8B92A6;
+  --line: rgba(237, 239, 245, 0.12);
+  --ion: #7CC4FF;
+  --flare: #FFB870;
+  --glass: rgba(10, 13, 24, 0.55);
+  --display: "Syne", "Segoe UI", system-ui, sans-serif;
   --body: "Inter", "Segoe UI", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-  --gutter: max(20px, env(safe-area-inset-left, 0px));
+  --gx: max(24px, env(safe-area-inset-left, 0px));
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
 body {
-  margin: 0;
-  background: var(--void);
-  color: var(--star);
-  font: 400 17px/1.7 var(--body);
-  -webkit-font-smoothing: antialiased;
+  margin: 0; background: var(--void); color: var(--ink);
+  font: 400 17px/1.7 var(--body); -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
-img { max-width: 100%; height: auto; display: block; }
-a { color: var(--gold); text-underline-offset: 3px; }
-:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
-canvas { display: block; }
+body.loading { overflow: hidden; }
+a { color: inherit; }
+::selection { background: var(--ion); color: var(--void); }
+:focus-visible { outline: 2px solid var(--ion); outline-offset: 4px; border-radius: 6px; }
 
-.label {
-  font: 500 0.72rem/1.4 var(--mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--dust);
-}
-.label b { color: var(--gold); font-weight: 500; }
-h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
-h2 { font-weight: 600; font-size: clamp(2rem, 4.6vw, 3.6rem); line-height: 1.04; letter-spacing: -0.02em; margin: 14px 0 22px; }
-h3 { font-weight: 600; font-size: 1.05rem; letter-spacing: 0.01em; }
-p { margin: 0 0 16px; max-width: 62ch; }
-.muted { color: var(--dust); }
+#scene { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; display: block; }
+.shade { position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(3,3,8,.78) 0%, rgba(3,3,8,.35) 38%, rgba(3,3,8,0) 60%),
+              radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(3,3,8,.7) 100%); }
+.grain { position: fixed; inset: -50%; z-index: 2; pointer-events: none; opacity: .07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 1.2s steps(6) infinite; }
+@keyframes grain { 0%{transform:translate(0,0)} 25%{transform:translate(-3%,2%)} 50%{transform:translate(2%,-3%)} 75%{transform:translate(-2%,-1%)} 100%{transform:translate(0,0)} }
 
-/* ---------- fixed HUD ---------- */
-.hud {
-  position: fixed; inset: 0 0 auto; z-index: 20;
-  display: flex; justify-content: space-between; align-items: center;
-  padding: calc(env(safe-area-inset-top, 0px) + 18px) var(--gutter) 18px;
-  pointer-events: none;
-  background: linear-gradient(to bottom, rgba(4,5,10,0.75), rgba(4,5,10,0));
-}
-.hud a { pointer-events: auto; }
-.brand { font: 600 0.85rem var(--display); letter-spacing: 0.08em; color: var(--star); text-decoration: none; }
-.chapters { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
-.chapters a {
-  display: flex; gap: 8px; align-items: baseline;
-  font: 500 0.72rem var(--mono); letter-spacing: 0.1em; text-transform: uppercase;
-  color: var(--dust); text-decoration: none;
-  padding: 7px 12px; border: 1px solid transparent; border-radius: 999px;
-  transition: color .3s, border-color .3s;
-}
-.chapters a:hover { color: var(--star); }
-.chapters a.on { color: var(--gold); border-color: rgba(242,179,107,.4); }
-.chapters a i { font-style: normal; font-family: var(--display); font-weight: 600; }
+/* ---------- loader ---------- */
+.loader { position: fixed; inset: 0; z-index: 60; background: var(--void); display: grid; place-items: center; }
+.loader-inner { display: grid; gap: 18px; justify-items: center; }
+.loader .count { font: 800 clamp(4rem, 12vw, 9rem)/1 var(--display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.loader .tag { font: 500 .72rem var(--mono); letter-spacing: .3em; text-transform: uppercase; color: var(--dim); }
+.loader .bar { width: min(260px, 60vw); height: 1px; background: var(--line); overflow: hidden; }
+.loader .bar i { display: block; height: 100%; width: 0; background: var(--ion); }
 
-.odometer {
-  position: fixed; z-index: 20;
-  right: max(20px, env(safe-area-inset-right, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
-  font: 400 0.68rem/1.5 var(--mono); letter-spacing: 0.1em; text-transform: uppercase;
-  color: var(--dust); text-align: right;
-  padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px;
-  background: rgba(4,5,10,.6); backdrop-filter: blur(8px);
-  pointer-events: none;
-}
-.odometer strong { display: block; font: 600 1.05rem var(--display); letter-spacing: 0; text-transform: none; color: var(--star); transition: opacity .4s; }
-.odometer span { color: var(--gold); }
+/* ---------- cursor ---------- */
+.cursor, .cursor-ring { position: fixed; left: 0; top: 0; z-index: 70; pointer-events: none; border-radius: 50%; transform: translate(-50%, -50%); }
+.cursor { width: 6px; height: 6px; background: var(--ink); }
+.cursor-ring { width: 38px; height: 38px; border: 1px solid rgba(237,239,245,.45); transition: width .35s, height .35s, border-color .35s, background .35s; }
+.cursor-ring.hover { width: 72px; height: 72px; border-color: var(--ion); background: rgba(124,196,255,.08); }
+@media (pointer: coarse) { .cursor, .cursor-ring { display: none; } }
+@media (pointer: fine) { body, a, button { cursor: none; } }
 
-/* ---------- hero ---------- */
-.hero {
-  position: relative; min-height: 100vh; min-height: 100svh;
-  display: grid; align-items: end;
-  overflow: hidden;
-  isolation: isolate;
-}
-.hero .photo {
-  position: absolute; inset: -4%; z-index: -2;
-  background: url(img/deep-field.jpg) center/cover;
-  opacity: 0.42;
-  transform: scale(1.04);
-}
-.hero::after {
-  content: ""; position: absolute; inset: 0; z-index: -1;
-  background: radial-gradient(ellipse at 70% 40%, transparent 0%, rgba(4,5,10,.55) 55%, var(--void) 100%),
-              linear-gradient(to top, var(--void) 0%, transparent 45%);
-}
-#warp { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
-.hero-inner { padding: 0 var(--gutter) clamp(72px, 14vh, 140px); max-width: 1240px; width: 100%; margin: 0 auto; }
-.hero h1 {
-  font-weight: 700;
-  font-size: clamp(3.4rem, 13vw, 10.5rem);
-  line-height: 0.9;
-  letter-spacing: -0.045em;
-  margin: 18px 0 26px;
-  background: linear-gradient(180deg, #FFFFFF 30%, #C9CEDA 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.hero .lede { font-size: clamp(1.05rem, 1.7vw, 1.3rem); color: #D3D7E2; max-width: 44ch; }
-.cta-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 30px; }
-.btn {
-  font: 600 0.82rem var(--display); letter-spacing: 0.04em;
-  color: var(--void); background: var(--gold);
-  border: 0; border-radius: 999px; padding: 15px 26px;
-  cursor: pointer; text-decoration: none;
-  transition: transform .25s, box-shadow .25s;
-  box-shadow: 0 0 0 0 rgba(242,179,107,.5);
-}
-.btn:hover { transform: translateY(-2px); box-shadow: 0 10px 40px -10px rgba(242,179,107,.7); }
-.btn.ghost { background: transparent; color: var(--star); border: 1px solid var(--line); }
-.btn.ghost:hover { border-color: var(--gold); box-shadow: none; }
-.hint { font: 400 0.75rem var(--mono); color: var(--dust); letter-spacing: 0.06em; }
+/* ---------- nav ---------- */
+.nav { position: fixed; inset: 0 0 auto; z-index: 40; display: flex; justify-content: space-between; align-items: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 22px) var(--gx) 22px; mix-blend-mode: difference; }
+.brand { font: 700 1rem var(--display); letter-spacing: .02em; text-decoration: none; }
+.nav ul { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; }
+.nav ul a { font: 500 .74rem var(--mono); letter-spacing: .16em; text-transform: uppercase; text-decoration: none; opacity: .7; transition: opacity .3s; }
+.nav ul a:hover, .nav ul a.on { opacity: 1; }
+.progress { position: fixed; left: 0; top: 0; height: 2px; z-index: 41; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, var(--ion), var(--flare)); }
 
-/* ---------- chapters ---------- */
-.chapter { position: relative; border-top: 1px solid var(--line); }
-.wrap { max-width: 1240px; margin: 0 auto; padding-left: var(--gutter); padding-right: var(--gutter); }
+/* ---------- 3D labels ---------- */
+#labels { position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .6s; }
+#labels span { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform; font: 500 .72rem var(--mono); letter-spacing: .08em; color: rgba(237,239,245,.82); text-shadow: 0 0 12px rgba(3,3,8,.9); }
+#labels span.hub { font: 700 1.05rem var(--display); letter-spacing: 0; color: var(--ion); }
 
-.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin: 28px 0 30px; }
-.facts div { background: var(--deep); padding: 16px 18px; }
-.facts dt { font: 500 0.66rem var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--dust); }
-.facts dd { margin: 6px 0 0; font: 600 1.02rem/1.3 var(--display); }
-.facts dd small { display: block; font: 400 0.8rem var(--body); color: var(--dust); margin-top: 2px; }
+/* ---------- content ---------- */
+main { position: relative; z-index: 5; }
+section { position: relative; min-height: 100vh; padding: 0 var(--gx); }
+.col { max-width: 640px; }
+.eyebrow { font: 500 .74rem var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--ion); display: flex; gap: 12px; align-items: center; }
+.eyebrow::before { content: ""; width: 28px; height: 1px; background: currentColor; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
+h2 { font-weight: 800; font-size: clamp(2.6rem, 6.5vw, 5.6rem); line-height: .98; letter-spacing: -.035em; margin: 22px 0 28px; }
+h3 { font-weight: 700; font-size: 1.35rem; line-height: 1.2; letter-spacing: -.01em; }
+p { margin: 0 0 18px; color: #C8CCD8; }
+.lede { font-size: clamp(1.1rem, 1.6vw, 1.35rem); line-height: 1.6; color: var(--ink); }
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.w > span { display: inline-block; will-change: transform; }
 
-.log {
-  border: 1px solid var(--line); border-radius: 16px; padding: 24px;
-  background: linear-gradient(180deg, rgba(242,179,107,.06), rgba(242,179,107,0) 60%), var(--deep);
-  margin: 28px 0;
-}
-.log .label { color: var(--gold); margin-bottom: 10px; }
-.log ul { margin: 12px 0 0; padding-left: 1.1rem; }
-.log li { margin-bottom: 6px; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding: 0; list-style: none; }
-.chips li { font: 500 0.75rem var(--mono); padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; color: #D3D7E2; margin: 0; }
+/* hero */
+#hero { display: grid; align-content: end; padding-bottom: clamp(56px, 12vh, 120px); }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 10px 28px; font: 500 .74rem var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
+.hero-meta b { color: var(--ink); font-weight: 500; }
+.name { font: 800 clamp(2.4rem, 9.6vw, 12rem)/.86 var(--display); letter-spacing: -.055em; margin: 18px 0 26px -0.04em; white-space: nowrap; }
+.name .ch { display: inline-block; will-change: transform; }
+.tagline { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: end; }
+.tagline p { font-size: clamp(1.15rem, 2vw, 1.6rem); line-height: 1.4; color: var(--ink); max-width: 30ch; margin: 0; }
+.scroll-cue { font: 500 .72rem var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--dim); display: flex; gap: 12px; align-items: center; }
+.scroll-cue i { width: 1px; height: 46px; background: linear-gradient(var(--ink), transparent); animation: cue 2s ease-in-out infinite; transform-origin: top; }
+@keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 
-figure { margin: 0; }
-figcaption { font: 400 0.75rem/1.5 var(--mono); color: var(--dust); margin-top: 10px; letter-spacing: 0.02em; }
+.btns { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+.btn { display: inline-flex; align-items: center; gap: 10px; font: 600 .9rem var(--body); text-decoration: none; padding: 16px 26px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass); backdrop-filter: blur(12px); color: var(--ink); transition: background .3s, border-color .3s, color .3s; will-change: transform; }
+.btn:hover { border-color: var(--ion); }
+.btn.solid { background: var(--ink); color: var(--void); border-color: var(--ink); }
+.btn.solid:hover { background: var(--ion); border-color: var(--ion); }
+.btn svg { width: 16px; height: 16px; }
 
-/* split layout: text left, sticky visual right */
-.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
-.split .text { padding: 120px var(--gutter) 120px max(var(--gutter), calc((100vw - 1240px) / 2 + 20px)); min-width: 0; }
-.split .visual { position: sticky; top: 0; height: 100vh; height: 100svh; min-width: 0; }
-.split .visual canvas { width: 100%; height: 100%; }
+/* about */
+#about { display: grid; align-content: center; padding-block: 18vh; }
+.facts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; padding: 0; list-style: none; }
+.facts li { font: 500 .78rem var(--mono); letter-spacing: .06em; padding: 9px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--glass); backdrop-filter: blur(10px); }
 
-/* ---------- I · nebula ---------- */
-.nebula-stage { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
-.plate { position: absolute; left: 50%; top: 50%; will-change: transform; }
-.plate img { width: 100%; height: 100%; }
-#dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.nebula-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, var(--void) 0%, rgba(4,5,10,.2) 40%, rgba(4,5,10,0) 70%, rgba(4,5,10,.5) 100%); }
-.stage-title { position: absolute; z-index: 3; left: 0; right: 0; bottom: 64px; pointer-events: none; }
-.stage-title .wrap > * { pointer-events: auto; }
-.below { padding: 56px 0 120px; }
-.below .cols { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+/* ticketrush */
+#ticketrush { padding-block: 22vh 16vh; }
+.tr-title { display: inline-block; white-space: nowrap; font: 800 clamp(2rem, 6.6vw, 7rem)/.92 var(--display); padding-right: .06em; letter-spacing: -.05em; margin: 20px 0 30px; background: linear-gradient(100deg, var(--ink) 30%, var(--flare) 70%, var(--ion)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sim { margin-top: 40px; border: 1px solid var(--line); border-radius: 18px; background: var(--glass); backdrop-filter: blur(14px); padding: 20px 22px; max-width: 520px; }
+.sim-head { display: flex; justify-content: space-between; align-items: center; font: 500 .7rem var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+.live { display: inline-flex; gap: 8px; align-items: center; color: var(--flare); }
+.live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--flare); box-shadow: 0 0 12px var(--flare); animation: blink 1.4s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+.sim dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0; }
+.sim dt { font: 500 .62rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.sim dd { margin: 4px 0 0; font: 700 1.5rem var(--display); font-variant-numeric: tabular-nums; }
+.sim dd.zero { color: #7CFFB2; }
+.sim .legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 14px; font: 400 .72rem var(--mono); color: var(--dim); }
+.sim .legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 7px; vertical-align: -1px; background: var(--c); box-shadow: 0 0 8px var(--c); }
 
-/* hotspots */
-.spot {
-  position: absolute; z-index: 4;
-  width: 30px; height: 30px; margin: -15px 0 0 -15px;
-  border-radius: 50%; border: 1.5px solid var(--gold);
-  background: rgba(242,179,107,.18);
-  cursor: pointer; padding: 0;
-}
-.spot::before, .spot::after { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: var(--gold); }
-.spot::after { inset: -1.5px; background: none; border: 1.5px solid var(--gold); animation: ping 2.4s ease-out infinite; }
-@keyframes ping { from { transform: scale(1); opacity: .9; } to { transform: scale(2.4); opacity: 0; } }
-.spot[aria-expanded="true"] { background: var(--gold); }
-.tip {
-  position: absolute; z-index: 5;
-  width: min(270px, 70vw);
-  background: rgba(9,11,20,.92); backdrop-filter: blur(8px);
-  border: 1px solid rgba(242,179,107,.35); border-radius: 12px;
-  padding: 14px 16px; font-size: 0.88rem; line-height: 1.55;
-  transform: translate(22px, -50%);
-}
-.tip.left { transform: translate(calc(-100% - 22px), -50%); }
-.tip h3 { font-size: 0.86rem; margin-bottom: 6px; color: var(--gold); }
-.tip p { margin: 0; }
+.problems { margin: 18vh 0 0; display: grid; gap: 0; }
+.problem { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 28px; padding: 28px 0; border-top: 1px solid var(--line); }
+.problem:last-child { border-bottom: 1px solid var(--line); }
+.problem h3 { color: var(--ink); }
+.problem h3 small { display: block; font: 500 .68rem var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--flare); margin-bottom: 8px; }
+.problem p { margin: 0; font-size: .98rem; }
 
-/* ---------- II · galaxy ---------- */
-.controls {
-  position: absolute; z-index: 3; left: 24px; bottom: 28px;
-  display: grid; gap: 12px;
-  width: min(300px, calc(100% - 40px));
-  background: rgba(9,11,20,.78); backdrop-filter: blur(10px);
-  border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px;
-}
-.controls label { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font: 500 0.72rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--dust); }
-.controls output { color: var(--star); font-variant-numeric: tabular-nums; }
-.controls input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--gold); }
-.controls .hint { margin: 0; }
-.projects { display: grid; gap: 14px; margin-top: 18px; }
-.project {
-  display: block; text-decoration: none; color: inherit;
-  border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px;
-  background: var(--deep);
-  transition: border-color .3s, transform .3s;
-}
-.project:hover { border-color: rgba(242,179,107,.55); transform: translateX(4px); }
-.project h3 { display: flex; justify-content: space-between; gap: 12px; font-size: 1rem; }
-.project h3 span { font: 400 0.72rem var(--mono); color: var(--gold); white-space: nowrap; }
-.project p { margin: 8px 0 10px; color: #C9CEDA; font-size: 0.93rem; }
-.project .stack { font: 400 0.72rem var(--mono); color: var(--dust); letter-spacing: .04em; }
-.m51 { display: grid; grid-template-columns: 140px minmax(0,1fr); gap: 18px; align-items: center; margin: 26px 0; }
-.m51 img { border-radius: 10px; aspect-ratio: 3 / 4; object-fit: cover; }
-.m51 figcaption { margin: 0; }
+.arch { margin-top: 16vh; }
+.arch svg { width: 100%; height: auto; display: block; margin-top: 18px; }
+.arch .node rect { fill: rgba(10,13,24,.72); stroke: rgba(237,239,245,.22); }
+.arch .node.hot rect { stroke: var(--flare); }
+.arch .node text { fill: var(--ink); font: 600 13px var(--body); }
+.arch .node text.sub { fill: var(--dim); font: 400 10.5px var(--mono); }
+.arch .edge { fill: none; stroke: rgba(124,196,255,.55); stroke-width: 1.4; stroke-dasharray: 4 7; animation: flow 1.6s linear infinite; }
+.arch .edge.async { stroke: rgba(255,184,112,.65); }
+@keyframes flow { to { stroke-dashoffset: -22; } }
+.arch figcaption { font: 400 .74rem var(--mono); color: var(--dim); margin-top: 12px; }
 
-/* ---------- III · black hole ---------- */
-.calc { border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; background: var(--deep); margin: 28px 0; }
-.formula { font: 500 1.25rem var(--mono); color: var(--star); margin: 10px 0 4px; }
-.formula sub, .formula sup { font-size: .65em; }
-.calc input[type=range] { width: 100%; accent-color: var(--gold); margin: 18px 0 8px; }
-.presets { display: flex; flex-wrap: wrap; gap: 8px; }
-.presets button {
-  font: 500 0.72rem var(--mono); letter-spacing: .06em;
-  color: var(--star); background: transparent;
-  border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; cursor: pointer;
-}
-.presets button:hover, .presets button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
-.readout { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; margin-top: 18px; }
-.readout dt { font: 500 0.66rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--dust); }
-.readout dd { margin: 4px 0 0; font: 600 1.15rem/1.3 var(--display); font-variant-numeric: tabular-nums; }
-#compare { margin: 14px 0 0; color: #D3D7E2; }
-.eht { display: grid; grid-template-columns: 120px minmax(0,1fr); gap: 18px; align-items: center; margin: 26px 0; }
-.eht img { border-radius: 50%; }
-.eht figcaption { margin: 0; }
+.stages { margin-top: 16vh; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.stage { background: rgba(6,8,16,.82); padding: 20px 20px 22px; }
+.stage b { font: 500 .66rem var(--mono); letter-spacing: .16em; color: var(--ion); }
+.stage h3 { font-size: 1.05rem; margin: 6px 0 6px; }
+.stage p { margin: 0; font-size: .88rem; color: var(--dim); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 28px 0 0; }
+.chips li { font: 500 .74rem var(--mono); padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass); }
 
-/* ---------- IV · deep field ---------- */
-.field { position: relative; border-radius: 6px; overflow: visible; }
-.field img { border-radius: 6px; width: 100%; height: auto; }
-.field-visual { display: grid; place-items: center; padding: 100px var(--gutter) 60px; }
-.field-visual .field { width: min(100%, 82vh); }
-.path { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 0; }
-.path li { display: grid; grid-template-columns: 70px minmax(0,1fr); gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); margin: 0; }
-.path li:first-child { border-top: 0; }
-.path b { font: 500 0.72rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); padding-top: 3px; }
+/* work */
+#work { padding-block: 22vh 12vh; }
+.projects { margin-top: 40px; }
+.project { display: block; text-decoration: none; padding: 34px 0; border-top: 1px solid var(--line); position: relative; }
+.project:last-child { border-bottom: 1px solid var(--line); }
+.project .row { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; }
+.project h3 { font: 800 clamp(1.8rem, 3.6vw, 3rem)/1 var(--display); letter-spacing: -.03em; transition: transform .5s cubic-bezier(.2,.8,.2,1), color .3s; }
+.project:hover h3 { transform: translateX(14px); color: var(--ion); }
+.project .tag { font: 500 .7rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); white-space: nowrap; }
+.project p { margin: 12px 0 10px; max-width: 54ch; }
+.project .stack { font: 400 .74rem var(--mono); color: var(--dim); }
+.project .links { display: flex; gap: 18px; margin-top: 12px; font: 500 .78rem var(--mono); }
+.project .links a { text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+.project .links a:hover { border-color: var(--ion); color: var(--ion); }
 
-/* ---------- footer ---------- */
-footer { border-top: 1px solid var(--line); padding: 56px 0 calc(env(safe-area-inset-bottom, 0px) + 90px); }
-footer .cols { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 40px; }
-footer p, footer li { font-size: 0.85rem; color: var(--dust); }
-footer ul { padding-left: 1rem; margin: 10px 0 0; }
+/* skills */
+#skills { padding-block: 22vh 14vh; }
+.skillset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 32px; margin-top: 36px; padding: 0; list-style: none; }
+.skillset h3 { font-size: 1.15rem; color: var(--ion); }
+.skillset p { margin: 6px 0 0; font-size: .92rem; }
 
-/* ---------- reveal ---------- */
-.reveal { transition: opacity .9s ease, transform .9s ease; }
-.js .reveal.pending { opacity: 0.001; transform: translateY(24px); }
+/* pull */
+#pull { padding-block: 24vh 16vh; }
+.interests { display: grid; gap: 22px; margin-top: 34px; }
+.interest { display: grid; grid-template-columns: 110px minmax(0,1fr); gap: 18px; padding-top: 22px; border-top: 1px solid var(--line); }
+.interest b { font: 500 .7rem var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--flare); padding-top: 4px; }
+.interest p { margin: 0; }
 
-/* ---------- responsive ---------- */
+/* contact */
+#contact { display: grid; align-content: center; padding-block: 16vh 10vh; min-height: 100vh; }
+.big { font: 800 clamp(3rem, 8.5vw, 8rem)/.92 var(--display); letter-spacing: -.045em; margin: 22px 0 34px; max-width: 12ch; }
+.contact-list { display: grid; gap: 0; margin-top: 10px; max-width: 640px; }
+.contact-list a, .contact-list button { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font: 600 clamp(1.05rem, 2vw, 1.45rem) var(--body); text-decoration: none; text-align: left; width: 100%; }
+.contact-list > :last-child { border-bottom: 1px solid var(--line); }
+.contact-list span { font: 500 .7rem var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+.contact-list a:hover, .contact-list button:hover { color: var(--ion); }
+footer { position: relative; z-index: 5; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 30px var(--gx) calc(env(safe-area-inset-bottom, 0px) + 30px); font: 400 .74rem var(--mono); color: var(--dim); }
+
+/* reveal fallback (no JS / reduced motion shows everything) */
+.js [data-fade] { opacity: 0; transform: translateY(30px); }
+
 @media (max-width: 900px) {
-  .chapters a span { display: none; }
-  .split { grid-template-columns: minmax(0,1fr); }
-  .split .visual { position: relative; height: 72vh; order: -1; }
-  .split .text { padding: 48px var(--gutter) 80px; }
-  .below .cols, footer .cols { grid-template-columns: minmax(0,1fr); gap: 8px; }
-  .facts { grid-template-columns: minmax(0,1fr); }
-  .controls { left: var(--gutter); right: var(--gutter); width: auto; bottom: 16px; }
-  .field-visual { padding: 80px var(--gutter) 0; }
-  .odometer { display: none; }
-}
-@media (max-width: 520px) {
-  body { font-size: 16px; }
-  .tip { width: 220px; }
-  .m51, .eht { grid-template-columns: 96px minmax(0,1fr); }
+  .nav ul { display: none; }
+  .tr-title { font-size: 9.4vw; }
+  .shade { background: linear-gradient(180deg, rgba(3,3,8,.2) 0%, rgba(3,3,8,.55) 100%), radial-gradient(ellipse at 50% 40%, transparent 40%, rgba(3,3,8,.7) 100%); }
+  .tagline { grid-template-columns: minmax(0,1fr); }
+  .problem, .stages, .skillset { grid-template-columns: minmax(0,1fr); }
+  .sim dl { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .interest { grid-template-columns: minmax(0,1fr); gap: 6px; }
+  #labels { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .spot::after { animation: none; }
-  .reveal { transition: none; }
-  .js .reveal.pending { opacity: 1; transform: none; }
+  .grain, .scroll-cue i, .arch .edge, .live::before { animation: none; }
+  .js [data-fade] { opacity: 1; transform: none; }
 }
-.no-webgl canvas { display: none; }
-.no-webgl .split .visual { background: url(img/m51.jpg) center/cover; }
-.no-webgl #black-hole .visual { background: #000 url(img/m87-eht.jpg) center/contain no-repeat; }
 </style>
 </head>
-<body>
+<body class="loading">
 <script>document.documentElement.classList.add('js');</script>
 
-<header class="hud">
-  <a class="brand" href="#top">FROSTY-90</a>
-  <nav aria-label="Chapters">
-    <ul class="chapters">
-      <li><a href="#nebula" data-ch="nebula"><i>I</i><span>Nebula</span></a></li>
-      <li><a href="#galaxy" data-ch="galaxy"><i>II</i><span>Galaxy</span></a></li>
-      <li><a href="#black-hole" data-ch="black-hole"><i>III</i><span>Black hole</span></a></li>
-      <li><a href="#deep-field" data-ch="deep-field"><i>IV</i><span>Deep field</span></a></li>
+<div class="loader" aria-hidden="true">
+  <div class="loader-inner">
+    <div class="count"><span id="count">0</span></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="tag">Entering orbit</div>
+  </div>
+</div>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="shade" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div id="labels" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"></div><div class="cursor-ring" aria-hidden="true"></div>
+<div class="progress" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="brand" href="#hero">M Shreesha</a>
+  <nav aria-label="Sections">
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#ticketrush">TicketRush</a></li>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#contact">Contact</a></li>
     </ul>
   </nav>
 </header>
 
-<div class="odometer" aria-hidden="true">Distance from Earth<strong id="odo-value">0 light-years</strong><span id="odo-object">Bangalore, India</span></div>
-
 <main>
-  <!-- ================= HERO ================= -->
-  <section class="hero" id="top" data-distance="0 light-years" data-object="Bangalore, India">
-    <div class="photo" aria-hidden="true"></div>
-    <canvas id="warp" aria-hidden="true"></canvas>
-    <div class="hero-inner">
-      <div class="label">Bangalore, India &middot; <b>Frosty-90</b> on GitHub</div>
-      <h1>Shreesha</h1>
-      <p class="lede">I'm learning how compilers work, starting with LLVM, alongside machine learning, mathematics and the web. This page is a short trip outward through the universe, with my work along the way.</p>
-      <div class="cta-row">
-        <a class="btn" href="#nebula" id="launch">Begin the journey</a>
-        <a class="btn ghost" href="https://github.com/Frosty-90">GitHub profile</a>
-        <span class="hint">Move your cursor to steer</span>
+  <!-- HERO -->
+  <section id="hero" data-stop>
+    <div class="hero-meta" data-fade><span>BSc &middot; <b>BITS Pilani</b></span><span>3rd year</span><span>Backend &middot; DevOps &middot; Distributed systems</span></div>
+    <h1 class="name" aria-label="Shreesha">SHREESHA</h1>
+    <div class="tagline">
+      <p data-fade>I build systems that hold up when everyone shows up at once.</p>
+      <div class="scroll-cue" data-fade><i></i>Scroll to explore</div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" data-stop>
+    <div class="col">
+      <div class="eyebrow" data-fade>About</div>
+      <h2 data-split>Engineer for the moment traffic spikes.</h2>
+      <p class="lede" data-fade>I'm a third-year BSc student at BITS Pilani. I care about the part of software nobody sees until it breaks: what happens to a request when a hundred thousand others arrive with it, how code ships itself to the cloud, and how a system recovers when one piece fails.</p>
+      <p data-fade>Day to day I work across the stack, from React front ends to Node and Spring back ends, and all the way down to containers, Kubernetes and the pipelines that deploy them.</p>
+      <ul class="facts" data-fade>
+        <li>BITS Pilani &middot; BSc, 3rd year</li>
+        <li>DevOps &amp; cloud</li>
+        <li>MERN</li>
+        <li>Java &amp; Spring</li>
+        <li>Python &amp; GenAI</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- TICKETRUSH -->
+  <section id="ticketrush" data-stop>
+    <div class="col">
+      <div class="eyebrow" data-fade>Flagship project</div>
+      <div class="tr-title" data-fade>TicketRush</div>
+      <p class="lede" data-fade>A high-concurrency ticketing platform in the spirit of BookMyShow and Ticketmaster, engineered for the worst minute of its life: the moment a sale opens and traffic jumps 100&times;.</p>
+      <p data-fade>"Design Ticketmaster" is one of the most-asked system design questions at Google, Meta and Amazon. Most people only talk it through. TicketRush builds it, breaks it under load, and fixes it.</p>
+
+      <div class="sim" data-fade aria-live="off">
+        <div class="sim-head"><span>Flash sale &middot; simulation</span><span class="live">Live</span></div>
+        <dl>
+          <div><dt>Sold</dt><dd id="s-sold">0</dd></div>
+          <div><dt>On hold</dt><dd id="s-held">0</dd></div>
+          <div><dt>Released</dt><dd id="s-rel">0</dd></div>
+          <div><dt>Double-booked</dt><dd class="zero">0</dd></div>
+        </dl>
+        <div class="legend"><span style="--c:#2a3a6e">Available</span><span style="--c:#FFC98A">Held</span><span style="--c:#6E9BFF">Sold</span></div>
+      </div>
+    </div>
+
+    <div class="col problems">
+      <div class="eyebrow" data-fade>The hard problems it solves</div>
+      <div class="problem" data-fade><h3><small>Race conditions</small>Double booking</h3><p>Two people click the same seat in the same millisecond. TicketRush reproduces the bug on purpose, then fixes it three ways: pessimistic row locks, optimistic versioning and atomic Redis seat holds, with the trade-offs measured.</p></div>
+      <div class="problem" data-fade><h3><small>Idempotency</small>Double charging</h3><p>A retried payment request must never charge twice. Every mutating call carries an idempotency key, so replays return the original result.</p></div>
+      <div class="problem" data-fade><h3><small>Flash sales</small>100&times; traffic in seconds</h3><p>A virtual waiting room meters users in, Redis absorbs the reads, rate limits protect the core, and Kubernetes autoscales the rest.</p></div>
+      <div class="problem" data-fade><h3><small>Sagas</small>Payments that fail halfway</h3><p>Booking, payment and ticketing run as a saga over Kafka, using a transactional outbox, retries and a dead-letter queue. A failed payment releases the seat instead of stranding it.</p></div>
+      <div class="problem" data-fade><h3><small>Observability</small>A database falling behind</h3><p>k6 load tests push it until it bends. Prometheus, Grafana and tracing show exactly where, so fixes target the real bottleneck.</p></div>
+    </div>
+
+    <figure class="col arch" data-fade>
+      <div class="eyebrow">Architecture</div>
+      <svg viewBox="0 0 640 420" role="img" aria-label="TicketRush architecture: clients go through a waiting room and API to Postgres and Redis; bookings flow through Kafka to payment and ticketing workers.">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="rgba(124,196,255,.8)"/></marker></defs>
+        <path class="edge" d="M110 70 H200" marker-end="url(#ah)"/>
+        <path class="edge" d="M330 70 H410" marker-end="url(#ah)"/>
+        <path class="edge" d="M480 98 V150 H160 V190" marker-end="url(#ah)"/>
+        <path class="edge" d="M480 98 V190" marker-end="url(#ah)"/>
+        <path class="edge async" d="M545 70 H590 V300 H545" marker-end="url(#ah)"/>
+        <path class="edge async" d="M410 328 H330" marker-end="url(#ah)"/>
+        <path class="edge async" d="M410 340 V372 H330" marker-end="url(#ah)"/>
+        <path class="edge" d="M200 330 H110" marker-end="url(#ah)"/>
+        <g class="node"><rect x="20" y="42" width="90" height="56" rx="12"/><text x="65" y="68" text-anchor="middle">Clients</text><text class="sub" x="65" y="85" text-anchor="middle">React</text></g>
+        <g class="node hot"><rect x="200" y="42" width="130" height="56" rx="12"/><text x="265" y="68" text-anchor="middle">Waiting room</text><text class="sub" x="265" y="85" text-anchor="middle">rate limits</text></g>
+        <g class="node"><rect x="410" y="42" width="135" height="56" rx="12"/><text x="477" y="68" text-anchor="middle">API</text><text class="sub" x="477" y="85" text-anchor="middle">Node · TypeScript</text></g>
+        <g class="node"><rect x="95" y="190" width="130" height="56" rx="12"/><text x="160" y="216" text-anchor="middle">Redis</text><text class="sub" x="160" y="233" text-anchor="middle">seat holds · cache</text></g>
+        <g class="node"><rect x="410" y="190" width="135" height="56" rx="12"/><text x="477" y="216" text-anchor="middle">PostgreSQL</text><text class="sub" x="477" y="233" text-anchor="middle">bookings · outbox</text></g>
+        <g class="node hot"><rect x="410" y="300" width="135" height="56" rx="12"/><text x="477" y="326" text-anchor="middle">Kafka</text><text class="sub" x="477" y="343" text-anchor="middle">saga events · DLQ</text></g>
+        <g class="node"><rect x="200" y="300" width="130" height="56" rx="12"/><text x="265" y="326" text-anchor="middle">Payments</text><text class="sub" x="265" y="343" text-anchor="middle">idempotent</text></g>
+        <g class="node"><rect x="200" y="356" width="130" height="44" rx="12"/><text x="265" y="383" text-anchor="middle">Ticketing</text></g>
+        <g class="node"><rect x="20" y="302" width="90" height="56" rx="12"/><text x="65" y="328" text-anchor="middle">Live map</text><text class="sub" x="65" y="345" text-anchor="middle">WebSockets</text></g>
+      </svg>
+      <figcaption>Blue: synchronous requests. Orange: asynchronous events. Runs on Docker and Kubernetes (Helm), provisioned on AWS with Terraform, shipped by GitHub Actions, watched by Prometheus and Grafana.</figcaption>
+    </figure>
+
+    <div class="col" style="margin-top:16vh">
+      <div class="eyebrow" data-fade>How it's built</div>
+      <h2 data-split>Start simple. Split only when it hurts.</h2>
+      <p data-fade>TicketRush starts as a single app and becomes services only where something breaks, the way real companies grow their systems. Every stage ships with tests and written HLD and LLD design docs.</p>
+      <div class="stages" data-fade>
+        <div class="stage"><b>01</b><h3>Foundations</h3><p>REST API, PostgreSQL schema, migrations</p></div>
+        <div class="stage"><b>02</b><h3>Double booking</h3><p>Caused on purpose, fixed three ways; auth and tests</p></div>
+        <div class="stage"><b>03</b><h3>Docker + Redis</h3><p>Caching, seat holds, rate limiting, idempotency</p></div>
+        <div class="stage"><b>04</b><h3>Kafka</h3><p>Sagas, transactional outbox, retries, dead letters</p></div>
+        <div class="stage"><b>05</b><h3>Flash sale</h3><p>React live seat map, virtual waiting room</p></div>
+        <div class="stage"><b>06</b><h3>Performance</h3><p>Prometheus, Grafana, tracing, k6 load tests</p></div>
+        <div class="stage"><b>07</b><h3>Kubernetes</h3><p>Probes, graceful shutdown, autoscaling, Helm, CI/CD</p></div>
+        <div class="stage"><b>08</b><h3>AWS</h3><p>Terraform, RDS, production deploy, chaos day</p></div>
+      </div>
+      <ul class="chips" data-fade aria-label="TicketRush stack">
+        <li>Node.js</li><li>TypeScript</li><li>PostgreSQL</li><li>Redis</li><li>Kafka</li><li>React</li><li>WebSockets</li><li>Docker</li><li>Kubernetes</li><li>Helm</li><li>Terraform</li><li>AWS</li><li>GitHub Actions</li><li>Prometheus</li><li>Grafana</li><li>k6</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section id="work" data-stop>
+    <div class="col">
+      <div class="eyebrow" data-fade>More work</div>
+      <h2 data-split>Shipped, deployed, running.</h2>
+      <div class="projects">
+        <div class="project" data-fade data-star="0">
+          <div class="row"><h3>StockPilot</h3><span class="tag">DevOps capstone</span></div>
+          <p>Inventory management for a warehouse with a production-grade pipeline: every push is tested, built into containers, security-scanned with Trivy, pushed to GHCR and deployed to AWS EKS with Helm through GitHub Actions and OIDC.</p>
+          <div class="stack">Python &middot; Docker &middot; Kubernetes &middot; EKS &middot; Helm &middot; GitHub Actions &middot; Trivy</div>
+          <div class="links"><a href="https://github.com/Frosty-90/devops-project">Code</a></div>
+        </div>
+        <div class="project" data-fade data-star="1">
+          <div class="row"><h3>Music Player</h3><span class="tag">MERN</span></div>
+          <p>Upload your own audio, play it, build playlists and search your library. A full MERN app, live on the web.</p>
+          <div class="stack">MongoDB &middot; Express &middot; React &middot; Node.js</div>
+          <div class="links"><a href="https://music-player-roam.netlify.app/">Live site</a><a href="https://github.com/Frosty-90/Music-Player">Code</a></div>
+        </div>
+        <div class="project" data-fade data-star="2">
+          <div class="row"><h3>HTTP Server</h3><span class="tag">From scratch</span></div>
+          <p>A multi-threaded web server written from the socket up, serving many clients at once through a thread pool.</p>
+          <div class="stack">Python &middot; Sockets &middot; Threads &middot; HTTP</div>
+          <div class="links"><a href="https://github.com/Frosty-90/CN-PROJECT">Code</a></div>
+        </div>
+      </div>
+      <div class="btns" data-fade><a class="btn" href="https://github.com/Frosty-90">Everything on GitHub</a></div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills" data-stop>
+    <div class="col">
+      <div class="eyebrow" data-fade>Skills</div>
+      <h2 data-split>What I'm strong at.</h2>
+      <ul class="skillset">
+        <li data-fade><h3>DevOps &amp; cloud</h3><p>CI/CD with GitHub Actions, Docker, Kubernetes on AWS EKS, Helm, GitOps with ArgoCD.</p></li>
+        <li data-fade><h3>MERN</h3><p>MongoDB, Express, React and Node.js, from schema to deployed app.</p></li>
+        <li data-fade><h3>Java &amp; Spring</h3><p>Spring back ends and low-level design: clean object models and design patterns.</p></li>
+        <li data-fade><h3>Python</h3><p>Services, tooling and automation; a multi-threaded HTTP server from scratch.</p></li>
+        <li data-fade><h3>GenAI</h3><p>Building applications on large language models.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- PULL -->
+  <section id="pull" data-stop>
+    <div class="col">
+      <div class="eyebrow" data-fade>The pull</div>
+      <h2 data-split>What I can't stop thinking about.</h2>
+      <div class="interests">
+        <div class="interest" data-fade><b>Compilers</b><p>How code becomes machine instructions. I'm learning LLVM, working toward contributing and Google Summer of Code 2027.</p></div>
+        <div class="interest" data-fade><b>Machine learning</b><p>Models that learn from data, and what it takes to run them well.</p></div>
+        <div class="interest" data-fade><b>Mathematics</b><p>The linear algebra, probability and logic underneath both.</p></div>
       </div>
     </div>
   </section>
 
-  <!-- ================= I · NEBULA ================= -->
-  <section class="chapter" id="nebula" data-distance="7,600 light-years" data-object="Carina Nebula">
-    <div class="nebula-stage" id="nebula-stage">
-      <div class="plate" id="plate" data-w="1920" data-h="1111">
-        <img src="img/carina.jpg" alt="The Cosmic Cliffs in the Carina Nebula: an orange wall of gas and dust under a blue, star-filled sky, imaged by the James Webb Space Telescope." width="1920" height="1111">
-        <button class="spot" style="left:45%;top:37.5%" aria-expanded="false" aria-controls="tip-cliffs" aria-label="The cliffs"></button>
-        <div class="tip" id="tip-cliffs" style="left:45%;top:37.5%" hidden><h3>The cliffs</h3><p>This ridge is the edge of a giant cavity in the nebula NGC 3324. The tallest peaks here are about 7 light-years high.</p></div>
-        <button class="spot" style="left:50%;top:14%" aria-expanded="false" aria-controls="tip-sculptors" aria-label="The sculptors"></button>
-        <div class="tip" id="tip-sculptors" style="left:50%;top:14%" hidden><h3>The sculptors</h3><p>Just above this frame sit massive, hot, young stars. Their ultraviolet light and stellar winds carved out the cavity.</p></div>
-        <button class="spot" style="left:64%;top:33%" aria-expanded="false" aria-controls="tip-steam" aria-label="Rising gas"></button>
-        <div class="tip left" id="tip-steam" style="left:64%;top:33%" hidden><h3>Rising "steam"</h3><p>The haze above the ridge is hot, ionized gas and dust streaming away from the nebula, pushed by that radiation.</p></div>
-        <button class="spot" style="left:27.5%;top:60%" aria-expanded="false" aria-controls="tip-hidden" aria-label="Hidden stars"></button>
-        <div class="tip" id="tip-hidden" style="left:27.5%;top:60%" hidden><h3>Hidden newborns</h3><p>Webb sees in infrared, which passes through dust. It reveals young stars that are completely hidden in visible-light pictures.</p></div>
+  <!-- CONTACT -->
+  <section id="contact" data-stop>
+    <div class="col">
+      <div class="eyebrow" data-fade>Contact</div>
+      <div class="big" data-split>Let's build something that holds up.</div>
+      <div class="contact-list" data-fade>
+        <button type="button" id="copy-email">shreeshas92006@gmail.com <span id="copy-label">Copy email</span></button>
+        <a href="https://www.linkedin.com/in/m-shreesha-06b817318/">LinkedIn <span>Connect</span></a>
+        <a href="https://github.com/Frosty-90">GitHub <span>Frosty-90</span></a>
       </div>
-      <canvas id="dust" aria-hidden="true"></canvas>
-      <div class="stage-title">
-        <div class="wrap">
-          <div class="label">Chapter I &middot; <b>NGC 3324</b> &middot; Carina Nebula</div>
-          <h2>Where stars<br>are born</h2>
-          <p class="hint">Tap the glowing points to explore the photo</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="below wrap">
-      <div class="cols">
-        <div class="reveal">
-          <dl class="facts">
-            <div><dt>Distance</dt><dd>7,600<small>light-years</small></dd></div>
-            <div><dt>Tallest peaks</dt><dd>~7 ly<small>high</small></dd></div>
-            <div><dt>Captured</dt><dd>July 2022<small>Webb, NIRCam</small></dd></div>
-          </dl>
-          <p>A nebula is a cloud of gas and dust. Where the cloud is dense enough, gravity pulls it into clumps that heat up until they ignite as new stars. The Cosmic Cliffs are one of these stellar nurseries, seen in infrared by the James Webb Space Telescope.</p>
-          <p class="muted">The photo is real. The drifting dust in front of it is a small simulation that follows your cursor.</p>
-        </div>
-        <div class="log reveal">
-          <div class="label">Log &middot; what I'm learning</div>
-          <h3>Things that are still forming</h3>
-          <ul>
-            <li><strong>LLVM and compiler internals</strong>: how code becomes machine instructions</li>
-            <li><strong>Modern C++</strong>, the language LLVM is written in</li>
-            <li><strong>Linear algebra and ML basics</strong>: the mathematics underneath machine learning</li>
-          </ul>
-          <ul class="chips" aria-label="Tools I use">
-            <li>C++</li><li>C</li><li>Python</li><li>TypeScript</li><li>JavaScript</li><li>Java</li><li>Docker</li><li>Git</li><li>Linux</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= II · GALAXY ================= -->
-  <section class="chapter split" id="galaxy" data-distance="31 million light-years" data-object="Whirlpool Galaxy">
-    <div class="text">
-      <div class="reveal">
-        <div class="label">Chapter II &middot; <b>Messier 51</b> &middot; Whirlpool Galaxy</div>
-        <h2>Billions of suns, held together</h2>
-        <dl class="facts">
-          <div><dt>Distance</dt><dd>~31 million<small>light-years</small></dd></div>
-          <div><dt>Constellation</dt><dd>Canes Venatici<small>the hunting dogs</small></dd></div>
-          <div><dt>Milky Way</dt><dd>100–400 billion<small>stars, for comparison</small></dd></div>
-        </dl>
-        <p>A spiral galaxy is billions of stars, gas and dust, all orbiting a shared centre. The arms are not solid. They are regions where stars and gas bunch up, a bit like a traffic jam, and stars drift in and out of them as they orbit.</p>
-        <figure class="m51">
-          <img src="img/m51.jpg" alt="Hubble photograph of the Whirlpool Galaxy, a face-on spiral with pink star-forming regions along its arms." width="1000" height="1347" loading="lazy">
-          <figcaption>The real thing: the Whirlpool Galaxy photographed by Hubble. The 3D galaxy beside this text is a simulation you can reshape.</figcaption>
-        </figure>
-      </div>
-      <div class="log reveal">
-        <div class="label">Log &middot; things I've built</div>
-        <h3>A few systems of my own</h3>
-        <div class="projects">
-          <a class="project" href="https://github.com/Frosty-90/devops-project">
-            <h3>StockPilot <span>Python</span></h3>
-            <p>Inventory management for a warehouse, built as a full DevOps capstone: every push is tested, containerised, security-scanned and deployed to AWS EKS.</p>
-            <div class="stack">GitHub Actions &middot; Docker &middot; Trivy &middot; Helm &middot; AWS EKS</div>
-          </a>
-          <a class="project" href="https://github.com/Frosty-90/Music-Player">
-            <h3>Music Player <span>JavaScript</span></h3>
-            <p>Upload your own audio files, play them, build playlists and search your library.</p>
-            <div class="stack">MongoDB &middot; Express &middot; React &middot; Node.js</div>
-          </a>
-          <a class="project" href="https://github.com/Frosty-90/CN-PROJECT">
-            <h3>Multi-threaded HTTP Server <span>Python</span></h3>
-            <p>A web server written from scratch that serves pages to many clients at once using a thread pool.</p>
-            <div class="stack">Sockets &middot; Threads &middot; HTTP</div>
-          </a>
-          <a class="project" href="https://github.com/Frosty-90/Learn-To-Code">
-            <h3>Learn-To-Code <span>React</span></h3>
-            <p>A term's worth of React projects, including a to-do app that persists to local storage and a Pokédex.</p>
-            <div class="stack">React &middot; CSS</div>
-          </a>
-        </div>
-      </div>
-    </div>
-    <div class="visual">
-      <canvas id="galaxy-canvas" aria-label="Interactive 3D simulation of a spiral galaxy. Drag to rotate it."></canvas>
-      <div class="controls">
-        <label for="arms">Spiral arms <output id="arms-out">2</output><input type="range" id="arms" min="2" max="6" step="1" value="2"></label>
-        <label for="twist">Twist <output id="twist-out">1.0</output><input type="range" id="twist" min="0.2" max="2.4" step="0.1" value="1"></label>
-        <p class="hint">Drag to orbit the galaxy</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= III · BLACK HOLE ================= -->
-  <section class="chapter split" id="black-hole" data-distance="55 million light-years" data-object="M87* black hole">
-    <div class="text">
-      <div class="reveal">
-        <div class="label">Chapter III &middot; <b>M87*</b> &middot; Messier 87</div>
-        <h2>The point of no return</h2>
-        <dl class="facts">
-          <div><dt>Distance</dt><dd>55 million<small>light-years</small></dd></div>
-          <div><dt>Mass</dt><dd>6.5 billion<small>times the Sun</small></dd></div>
-          <div><dt>First image</dt><dd>April 2019<small>Event Horizon Telescope</small></dd></div>
-        </dl>
-        <p>A black hole is mass packed so tightly that nothing, not even light, can climb back out once it crosses the <strong>event horizon</strong>. Light that passes close by is bent around it, so the stars behind a black hole appear stretched into rings. The render beside this text bends the Webb deep field the same way.</p>
-      </div>
-
-      <div class="calc reveal" aria-labelledby="calc-title">
-        <div class="label" id="calc-title">Try it &middot; how big is the event horizon?</div>
-        <div class="formula">r<sub>s</sub> = 2GM / c<sup>2</sup></div>
-        <p class="muted" style="margin:0">The Schwarzschild radius. G is the gravitational constant, M the mass, c the speed of light.</p>
-        <label class="label" for="mass" style="display:block;margin-top:18px">Mass: <span id="mass-out" style="color:var(--star)"></span></label>
-        <input type="range" id="mass" min="0" max="10" step="0.01" value="9.81">
-        <div class="presets" role="group" aria-label="Preset masses">
-          <button type="button" data-m="1">The Sun</button>
-          <button type="button" data-m="4.3e6">Sagittarius A*</button>
-          <button type="button" data-m="6.5e9">M87*</button>
-        </div>
-        <dl class="readout">
-          <div><dt>Event horizon radius</dt><dd id="rs-out"></dd></div>
-          <div><dt>Mass in Suns</dt><dd id="msun-out"></dd></div>
-        </dl>
-        <p id="compare" aria-live="polite"></p>
-      </div>
-
-      <figure class="eht reveal">
-        <img src="img/m87-eht.jpg" alt="The Event Horizon Telescope image of M87*: a glowing orange ring around a dark centre." width="900" height="900" loading="lazy">
-        <figcaption>The real M87*, photographed by the Event Horizon Telescope, a network of radio telescopes spanning the planet. The dark centre is the black hole's shadow.</figcaption>
-      </figure>
-
-      <div class="log reveal">
-        <div class="label">Log &middot; the pull</div>
-        <h3>Why compilers and maths</h3>
-        <p>A compiler is mathematics you can run: graphs, logic and algebra that turn one program into a faster one. That's the direction I'm heading, starting with LLVM, with <strong>Google Summer of Code 2027</strong> as the goal.</p>
-      </div>
-    </div>
-    <div class="visual">
-      <canvas id="bh-canvas" aria-label="Real-time render of a black hole with a glowing accretion disk, bending the starlight behind it."></canvas>
-    </div>
-  </section>
-
-  <!-- ================= IV · DEEP FIELD ================= -->
-  <section class="chapter split" id="deep-field" data-distance="4.6 billion years back" data-object="Galaxy cluster SMACS 0723">
-    <div class="text">
-      <div class="reveal">
-        <div class="label">Chapter IV &middot; <b>SMACS 0723</b> &middot; Webb's First Deep Field</div>
-        <h2>Looking back in time</h2>
-        <dl class="facts">
-          <div><dt>Light travel</dt><dd>4.6 billion<small>years, for the cluster</small></dd></div>
-          <div><dt>Patch of sky</dt><dd>A grain of sand<small>held at arm's length</small></dd></div>
-          <div><dt>Released</dt><dd>July 2022<small>Webb's first image</small></dd></div>
-        </dl>
-        <p>Almost every point of light in this image is a whole galaxy. Light from the cluster at the centre left it 4.6 billion years ago, so we see it as it was then. Behind it, even older galaxies are magnified and bent into arcs by the cluster's gravity, the same lensing as in the black hole chapter.</p>
-        <p class="hint">Tap the glowing points to explore the photo</p>
-      </div>
-      <div class="log reveal">
-        <div class="label">Log &middot; where I'm headed</div>
-        <h3>The next few light-years</h3>
-        <ol class="path">
-          <li><b>Now</b><span>Building LLVM from source and writing my first passes</span></li>
-          <li><b>Next</b><span>A first merged pull request to LLVM</span></li>
-          <li><b>Then</b><span>A Google Summer of Code 2027 proposal</span></li>
-        </ol>
-        <div class="cta-row">
-          <a class="btn" href="https://github.com/Frosty-90">Say hello on GitHub</a>
-          <a class="btn ghost" href="#top">Back to Earth</a>
-        </div>
-      </div>
-    </div>
-    <div class="visual field-visual">
-      <figure class="field">
-        <img src="img/deep-field.jpg" alt="Webb's First Deep Field: thousands of galaxies, some stretched into arcs, around the bright galaxy cluster SMACS 0723." width="1600" height="1633" loading="lazy">
-        <button class="spot" style="left:43%;top:38%" aria-expanded="false" aria-controls="tip-star" aria-label="The spiky star"></button>
-        <div class="tip" id="tip-star" style="left:43%;top:38%" hidden><h3>Not a galaxy</h3><p>Points with long spikes are stars in our own Milky Way. The spikes come from the shape of Webb's hexagonal mirror segments.</p></div>
-        <button class="spot" style="left:52%;top:51%" aria-expanded="false" aria-controls="tip-cluster" aria-label="The cluster"></button>
-        <div class="tip" id="tip-cluster" style="left:52%;top:51%" hidden><h3>The cluster</h3><p>These bright, pale galaxies are SMACS 0723, a massive cluster seen as it was 4.6 billion years ago.</p></div>
-        <button class="spot" style="left:60.5%;top:26.5%" aria-expanded="false" aria-controls="tip-arc" aria-label="A lensed arc"></button>
-        <div class="tip left" id="tip-arc" style="left:60.5%;top:26.5%" hidden><h3>A bent galaxy</h3><p>Arcs like this are distant galaxies behind the cluster. The cluster's gravity acts as a lens, stretching and magnifying them.</p></div>
-        <button class="spot" style="left:86%;top:38.7%" aria-expanded="false" aria-controls="tip-spiral" aria-label="A spiral galaxy"></button>
-        <div class="tip left" id="tip-spiral" style="left:86%;top:38.7%" hidden><h3>Another whirlpool</h3><p>A face-on spiral galaxy: billions of stars, reduced to a speck by distance.</p></div>
-      </figure>
     </div>
   </section>
 </main>
 
-<footer>
-  <div class="wrap cols">
-    <div>
-      <div class="label">Built by Shreesha</div>
-      <p>The photographs are real telescope images. The starfield, galaxy, dust and black hole are real-time simulations written for this page with three.js and WebGL shaders.</p>
-    </div>
-    <div>
-      <div class="label">Image credits</div>
-      <ul>
-        <li>Carina Nebula and Webb's First Deep Field: NASA, ESA, CSA, STScI</li>
-        <li>Whirlpool Galaxy: NASA, ESA, S. Beckwith (STScI), and the Hubble Heritage Team (STScI/AURA)</li>
-        <li>M87*: EHT Collaboration (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), via ESO</li>
-      </ul>
-    </div>
-  </div>
-</footer>
+<footer><span>Designed and built by M Shreesha</span><span>three.js &middot; WebGL &middot; GSAP</span></footer>
 
 <script type="module">
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { schwarzschildKm, formatKm, compare } from './js/physics.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import Lenis from 'lenis';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const small = matchMedia('(max-width: 900px)').matches;
-const pointer = { x: 0, y: 0 };            // -1..1, follows the cursor
-addEventListener('pointermove', (e) => {
-  pointer.x = (e.clientX / innerWidth) * 2 - 1;
-  pointer.y = (e.clientY / innerHeight) * 2 - 1;
-}, { passive: true });
+const mobile = matchMedia('(max-width: 900px)').matches;
+const rand = (a, b) => a + Math.random() * (b - a);
+const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+addEventListener('pointermove', (e) => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = e.clientY / innerHeight * 2 - 1; }, { passive: true });
 
-/* ---------- shared helpers ---------- */
-function dotTexture() {
-  const c = document.createElement('canvas'); c.width = c.height = 64;
-  const g = c.getContext('2d');
-  const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  grd.addColorStop(0, 'rgba(255,255,255,1)');
-  grd.addColorStop(0.25, 'rgba(255,255,255,0.8)');
-  grd.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
-  return new THREE.CanvasTexture(c);
+/* ================= loader ================= */
+const countEl = document.getElementById('count'), barEl = document.getElementById('bar');
+let shown = 0, target = 70;
+const loaderTick = () => { shown += (target - shown) * 0.08; countEl.textContent = Math.round(shown); barEl.style.width = shown + '%'; if (shown < 99.5) requestAnimationFrame(loaderTick); };
+requestAnimationFrame(loaderTick);
+
+/* ================= smooth scroll ================= */
+gsap.registerPlugin(ScrollTrigger);
+const lenis = reduced ? null : new Lenis({ duration: 1.25, easing: (t) => 1 - Math.pow(1 - t, 4), smoothWheel: true });
+if (lenis) {
+  lenis.stop();
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
 }
-function makeRenderer(canvas, maxDpr = 1.75) {
-  const r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
-  r.setPixelRatio(Math.min(devicePixelRatio, maxDpr));
-  return r;
-}
-// Run a scene's frame loop only while its section is on screen.
-function loop(section, frame, resize) {
-  let running = false, raf = 0;
-  const tick = (t) => { frame(t / 1000); if (running) raf = requestAnimationFrame(tick); };
-  new ResizeObserver(() => { resize(); if (!running) frame(performance.now() / 1000); }).observe(section);
-  if (reduced) { resize(); frame(0); return; }
-  new IntersectionObserver(([e]) => {
-    if (e.isIntersecting && !running) { running = true; raf = requestAnimationFrame(tick); }
-    else if (!e.isIntersecting) { running = false; cancelAnimationFrame(raf); }
-  }, { rootMargin: '100px' }).observe(section);
-}
-
-let webgl = true;
-try { const t = document.createElement('canvas'); webgl = !!(t.getContext('webgl2') || t.getContext('webgl')); } catch { webgl = false; }
-if (!webgl) document.documentElement.classList.add('no-webgl');
-
-/* ---------- hero: warp through stars ---------- */
-let boost = 0;
-if (webgl) {
-  const canvas = document.getElementById('warp');
-  const hero = document.getElementById('top');
-  const renderer = makeRenderer(canvas, 1.5);
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 2000);
-  const N = small ? 1800 : 4200, DEPTH = 1200;
-  const pos = new Float32Array(N * 3);
-  for (let i = 0; i < N; i++) {
-    pos[i * 3] = (Math.random() - 0.5) * 900;
-    pos[i * 3 + 1] = (Math.random() - 0.5) * 900;
-    pos[i * 3 + 2] = -Math.random() * DEPTH;
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const stars = new THREE.Points(geo, new THREE.PointsMaterial({
-    size: 3.2, map: dotTexture(), transparent: true, depthWrite: false,
-    blending: THREE.AdditiveBlending, color: 0xdfe6ff,
-  }));
-  scene.add(stars);
-  let speed = 0.6;
-  loop(hero, () => {
-    speed += ((0.6 + boost * 14) - speed) * 0.04;
-    boost *= 0.985;
-    const a = geo.attributes.position.array;
-    for (let i = 2; i < a.length; i += 3) { a[i] += speed; if (a[i] > 0) a[i] -= DEPTH; }
-    geo.attributes.position.needsUpdate = true;
-    camera.rotation.y += (-pointer.x * 0.12 - camera.rotation.y) * 0.04;
-    camera.rotation.x += (-pointer.y * 0.08 - camera.rotation.x) * 0.04;
-    renderer.render(scene, camera);
-  }, () => {
-    const { clientWidth: w, clientHeight: h } = hero;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-  });
-}
-document.getElementById('launch').addEventListener('click', () => { boost = 1; });
-
-/* ---------- I: nebula plate (cover-fit + parallax) and drifting dust ---------- */
-{
-  const stage = document.getElementById('nebula-stage');
-  const plate = document.getElementById('plate');
-  const iw = +plate.dataset.w, ih = +plate.dataset.h;
-  let px = 0, py = 0;
-  const fit = () => {
-    const s = Math.max(stage.clientWidth / iw, stage.clientHeight / ih) * 1.08;
-    plate.style.width = iw * s + 'px';
-    plate.style.height = ih * s + 'px';
-  };
-  const place = () => { plate.style.transform = `translate(calc(-50% + ${px}px), calc(-50% + ${py}px))`; };
-  new ResizeObserver(fit).observe(stage); fit(); place();
-
-  const dust = document.getElementById('dust');
-  const g = dust.getContext('2d');
-  const motes = Array.from({ length: small ? 50 : 110 }, () => ({
-    x: Math.random(), y: Math.random(), r: Math.random() * 2.2 + 0.4,
-    z: Math.random() * 0.8 + 0.2, vx: (Math.random() - 0.5) * 0.00012, vy: -Math.random() * 0.00015,
-  }));
-  const sizeDust = () => { const d = Math.min(devicePixelRatio, 2); dust.width = stage.clientWidth * d; dust.height = stage.clientHeight * d; };
-  new ResizeObserver(sizeDust).observe(stage); sizeDust();
-  const drawDust = () => {
-    const w = dust.width, h = dust.height;
-    g.clearRect(0, 0, w, h);
-    for (const m of motes) {
-      m.x = (m.x + m.vx + 1) % 1; m.y = (m.y + m.vy + 1) % 1;
-      const x = m.x * w - pointer.x * 40 * m.z * devicePixelRatio, y = m.y * h - pointer.y * 30 * m.z * devicePixelRatio;
-      const grd = g.createRadialGradient(x, y, 0, x, y, m.r * 4 * devicePixelRatio);
-      grd.addColorStop(0, `rgba(255, 214, 170, ${0.55 * m.z})`); grd.addColorStop(1, 'rgba(255,214,170,0)');
-      g.fillStyle = grd; g.beginPath(); g.arc(x, y, m.r * 4 * devicePixelRatio, 0, Math.PI * 2); g.fill();
-    }
-  };
-  let running = false;
-  const tick = () => {
-    px += (-pointer.x * 18 - px) * 0.05; py += (-pointer.y * 12 - py) * 0.05;
-    place(); drawDust();
-    if (running) requestAnimationFrame(tick);
-  };
-  if (reduced) drawDust();
-  else new IntersectionObserver(([e]) => { const was = running; running = e.isIntersecting; if (running && !was) requestAnimationFrame(tick); }).observe(stage);
-}
-
-/* ---------- II: interactive spiral galaxy ---------- */
-if (webgl) {
-  const section = document.querySelector('#galaxy .visual');
-  const canvas = document.getElementById('galaxy-canvas');
-  const renderer = makeRenderer(canvas);
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 100);
-  camera.position.set(4.2, 3.0, 4.8);
-  const controls = new OrbitControls(camera, canvas);
-  Object.assign(controls, { enableDamping: true, enableZoom: false, enablePan: false, autoRotate: !reduced, autoRotateSpeed: 0.35 });
-  const params = { count: small ? 26000 : 70000, radius: 5, arms: 2, twist: 1, spread: 0.35, power: 3 };
-  const inside = new THREE.Color('#ffd2a1'), outside = new THREE.Color('#5d7dff');
-  const sprite = dotTexture();
-  let points = null;
-  function build() {
-    if (points) { points.geometry.dispose(); scene.remove(points); }
-    const { count, radius, arms, twist, spread, power } = params;
-    const pos = new Float32Array(count * 3), col = new Float32Array(count * 3);
-    const c = new THREE.Color();
-    for (let i = 0; i < count; i++) {
-      const r = Math.pow(Math.random(), 1.5) * radius;
-      const branch = ((i % arms) / arms) * Math.PI * 2;
-      const spin = r * twist;
-      const j = () => Math.pow(Math.random(), power) * (Math.random() < 0.5 ? 1 : -1) * spread * r;
-      pos[i * 3] = Math.cos(branch + spin) * r + j();
-      pos[i * 3 + 1] = j() * 0.35;
-      pos[i * 3 + 2] = Math.sin(branch + spin) * r + j();
-      c.copy(inside).lerp(outside, r / radius);
-      col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    points = new THREE.Points(geo, new THREE.PointsMaterial({
-      size: 0.035, sizeAttenuation: true, map: sprite, vertexColors: true,
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    }));
-    scene.add(points);
-  }
-  build();
-  // soft glowing core
-  const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: sprite, color: 0xffd9b0, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
-  core.scale.setScalar(2.2); scene.add(core);
-
-  const bind = (id, key, fmt) => {
-    const input = document.getElementById(id), out = document.getElementById(id + '-out');
-    let queued = false;
-    input.addEventListener('input', () => {
-      params[key] = +input.value; out.textContent = fmt(+input.value);
-      if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; build(); if (reduced) renderer.render(scene, camera); }); }
-    });
-  };
-  bind('arms', 'arms', (v) => v);
-  bind('twist', 'twist', (v) => v.toFixed(1));
-
-  loop(section, (t) => {
-    controls.update();
-    if (points && !reduced) points.rotation.y = -t * 0.04;
-    renderer.render(scene, camera);
-  }, () => {
-    const { clientWidth: w, clientHeight: h } = section;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-  });
-}
-
-/* ---------- III: black hole shader + Schwarzschild calculator ---------- */
-let setHoleScale = () => {};
-if (webgl) {
-  const section = document.querySelector('#black-hole .visual');
-  const canvas = document.getElementById('bh-canvas');
-  const renderer = makeRenderer(canvas, 1.25);
-  const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const bg = new THREE.TextureLoader().load('img/deep-field.jpg');
-  bg.wrapS = bg.wrapT = THREE.MirroredRepeatWrapping;
-  bg.colorSpace = THREE.SRGBColorSpace;
-  const uniforms = {
-    uTime: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) },
-    uMouse: { value: new THREE.Vector2() }, uScale: { value: 1.3 }, uBg: { value: bg },
-  };
-  const material = new THREE.ShaderMaterial({
-    uniforms,
-    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
-    fragmentShader: `
-      precision highp float;
-      varying vec2 vUv;
-      uniform float uTime, uScale; uniform vec2 uRes, uMouse; uniform sampler2D uBg;
-      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-      float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
-        return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
-      float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ v += a*noise(p); p *= 2.03; a *= 0.5; } return v; }
-      mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
-      void main(){
-        vec2 p = (vUv - 0.5) * vec2(uRes.x / uRes.y, 1.0);
-        p -= uMouse * 0.04;
-        float rs = 0.052 * uScale;
-        float r = max(length(p), 1e-4);
-        vec2 dir = p / r;
-        float shadowR = rs * 2.6;
-
-        // gravitationally lensed starfield
-        float bend = rs * rs * 2.4 / r;
-        vec2 buv = (p - dir * bend) * 0.55 + 0.5 + vec2(uTime * 0.003, 0.0);
-        vec3 col = texture2D(uBg, buv).rgb * 0.5;
-        col *= 1.0 + 1.8 * exp(-pow((r - shadowR * 1.25) / (rs * 0.5), 2.0)); // Einstein-ring brightening
-
-        // accretion disk, tilted toward us
-        vec2 d = vec2(p.x, p.y / 0.2);
-        float rd = max(length(d), 1e-4);
-        float rin = rs * 3.0, rout = rs * 10.0;
-        float band = smoothstep(rin, rin * 1.2, rd) * (1.0 - smoothstep(rout * 0.55, rout, rd));
-        vec2 q = rot(uTime * 0.9 * pow(rin / rd, 1.5)) * d;
-        float gas = fbm(q / rs * 0.9);
-        float heat = pow(rin / max(rd, rin), 1.4);
-        float beam = 1.0 + 0.8 * (-d.x / rd);                // the side spinning toward us is brighter
-        vec3 diskCol = mix(vec3(1.0, 0.36, 0.07), vec3(1.0, 0.93, 0.8), heat);
-        float disk = band * heat * (0.45 + 1.1 * gas) * beam * 1.7;
-
-        // far side of the disk, lensed up over and under the shadow
-        float halo = exp(-pow((r - shadowR * 1.14) / (rs * 0.32), 2.0));
-        halo *= 0.3 + 0.7 * abs(dir.y);
-        float hg = fbm(rot(uTime * 0.5) * dir * 3.0 + r / rs);
-        col += vec3(1.0, 0.72, 0.42) * halo * (0.5 + 0.8 * hg) * (1.0 + 0.6 * (-dir.x)) * 1.3;
-
-        // the shadow, then the near side of the disk in front of it
-        float inShadow = 1.0 - smoothstep(shadowR * 0.97, shadowR * 1.02, r);
-        col = mix(col, vec3(0.0), inShadow);
-        float hidden = step(0.0, p.y) * inShadow;
-        col += diskCol * disk * (1.0 - hidden);
-        col += vec3(1.0, 0.86, 0.62) * exp(-pow((r - shadowR) / (rs * 0.05), 2.0)) * 0.9; // photon ring
-
-        col = 1.0 - exp(-col * 1.5);                          // tone map
-        col *= 1.0 - 0.45 * pow(length(vUv - 0.5) * 1.3, 2.0); // vignette
-        gl_FragColor = vec4(col, 1.0);
-      }`,
-  });
-  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
-  setHoleScale = (s) => { uniforms.uScale.value = s; if (reduced) renderer.render(scene, camera); };
-  bg.onUpdate = () => { if (reduced) renderer.render(scene, camera); };
-  loop(section, (t) => {
-    uniforms.uTime.value = t;
-    uniforms.uMouse.value.x += (pointer.x - uniforms.uMouse.value.x) * 0.05;
-    uniforms.uMouse.value.y += (-pointer.y - uniforms.uMouse.value.y) * 0.05;
-    renderer.render(scene, camera);
-  }, () => {
-    const { clientWidth: w, clientHeight: h } = section;
-    renderer.setSize(w, h, false); uniforms.uRes.value.set(w, h);
-  });
-}
-{
-  const slider = document.getElementById('mass');
-  const presets = [...document.querySelectorAll('.presets button')];
-  const fmtMass = (m) => m < 1e6 ? Math.round(m).toLocaleString('en-US') : m < 1e9 ? (m / 1e6).toPrecision(2) + ' million' : (m / 1e9).toPrecision(2) + ' billion';
-  const update = () => {
-    const log = +slider.value, m = Math.pow(10, log), km = schwarzschildKm(m);
-    document.getElementById('mass-out').textContent = fmtMass(m) + (m < 1.5 ? ' Sun' : ' Suns');
-    document.getElementById('msun-out').textContent = fmtMass(m);
-    document.getElementById('rs-out').textContent = formatKm(km);
-    document.getElementById('compare').textContent = compare(km);
-    presets.forEach((b) => b.setAttribute('aria-pressed', String(Math.abs(Math.log10(+b.dataset.m) - log) < 0.02)));
-    setHoleScale(0.7 + (log / 10) * 0.65);
-  };
-  slider.addEventListener('input', update);
-  presets.forEach((b) => b.addEventListener('click', () => { slider.value = Math.log10(+b.dataset.m).toFixed(2); update(); }));
-  update();
-}
-
-/* ---------- hotspots ---------- */
-const spots = [...document.querySelectorAll('.spot')];
-const closeAll = (except) => spots.forEach((s) => {
-  if (s === except) return;
-  s.setAttribute('aria-expanded', 'false');
-  document.getElementById(s.getAttribute('aria-controls')).hidden = true;
-});
-spots.forEach((s) => s.addEventListener('click', (e) => {
-  e.stopPropagation();
-  const tip = document.getElementById(s.getAttribute('aria-controls'));
-  const open = s.getAttribute('aria-expanded') !== 'true';
-  closeAll(s);
-  s.setAttribute('aria-expanded', String(open)); tip.hidden = !open;
+document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+  const el = document.querySelector(a.getAttribute('href')); if (!el) return;
+  e.preventDefault(); lenis ? lenis.scrollTo(el, { duration: 2.2 }) : el.scrollIntoView();
 }));
-document.addEventListener('click', (e) => { if (!e.target.closest('.tip')) closeAll(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
 
-/* ---------- chapter tracking: nav, odometer, reveals ---------- */
-const odoValue = document.getElementById('odo-value'), odoObject = document.getElementById('odo-object');
-const navLinks = [...document.querySelectorAll('.chapters a')];
-const chapterObserver = new IntersectionObserver((entries) => {
-  for (const e of entries) {
-    if (!e.isIntersecting) continue;
-    const el = e.target;
-    odoValue.textContent = el.dataset.distance; odoObject.textContent = el.dataset.object;
-    navLinks.forEach((a) => a.classList.toggle('on', a.dataset.ch === el.id));
-  }
-}, { rootMargin: '-45% 0px -50% 0px' });
-document.querySelectorAll('[data-distance]').forEach((s) => chapterObserver.observe(s));
-
-if (!reduced) {
-  const pending = [...document.querySelectorAll('.reveal')];
-  pending.forEach((el) => { if (el.getBoundingClientRect().top > innerHeight) el.classList.add('pending'); });
-  const ro = new IntersectionObserver((entries) => entries.forEach((e) => {
-    if (e.isIntersecting) { e.target.classList.remove('pending'); ro.unobserve(e.target); }
-  }), { rootMargin: '0px 0px -10% 0px' });
-  pending.forEach((el) => ro.observe(el));
+/* ================= renderer + post ================= */
+const canvas = document.getElementById('scene');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); }
+catch { renderer = null; }
+const scene = new THREE.Scene();
+const BG = new THREE.Color('#030308');
+scene.background = BG;
+scene.fog = new THREE.FogExp2(BG, mobile ? 0.0042 : 0.0034);
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 2400);
+let composer, bloom;
+if (renderer) {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.3 : 1.6));
+  renderer.setSize(innerWidth, innerHeight);
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), mobile ? 0.6 : 0.72, 0.5, 0.3);
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
 }
+
+/* ================= camera path: one stop per section ================= */
+const stops = [...document.querySelectorAll('[data-stop]')];
+const N = stops.length;
+const SEG = 230;
+const pathPts = [];
+for (let i = 0; i <= N + 1; i++) pathPts.push(new THREE.Vector3(Math.sin(i * 1.15) * 26, Math.cos(i * 0.9) * 9, -i * SEG));
+const path = new THREE.CatmullRomCurve3(pathPts);
+const T = (k) => Math.min(Math.max(k / (N + 1), 0), 1);         // stop index -> curve parameter
+const UP = new THREE.Vector3(0, 1, 0);
+// world anchor for a stop: a bit ahead of where the camera lingers, pushed sideways
+function anchor(i, ahead, side, lift = 0) {
+  const p = path.getPointAt(T(i + 0.5 + ahead));
+  const tan = path.getTangentAt(T(i + 0.5 + ahead));
+  const right = new THREE.Vector3().crossVectors(tan, UP).normalize();
+  return p.add(right.multiplyScalar(mobile ? side * 0.15 : side)).add(new THREE.Vector3(0, lift, 0));
+}
+const lingerPoint = (i) => path.getPointAt(T(i + 0.5));
+const stopIndex = (id) => stops.findIndex((s) => s.id === id);
+
+/* ================= shared textures ================= */
+function glowTexture(inner = 0.0, stops2 = [[0, 1], [0.3, 0.55], [1, 0]]) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'); const grd = g.createRadialGradient(64, 64, inner * 64, 64, 64, 64);
+  stops2.forEach(([o, a]) => grd.addColorStop(o, `rgba(255,255,255,${a})`));
+  g.fillStyle = grd; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function cloudTexture() {
+  const s = 256, c = document.createElement('canvas'); c.width = c.height = s;
+  const g = c.getContext('2d');
+  for (let i = 0; i < 70; i++) {
+    const r = rand(18, 70), x = s / 2 + rand(-1, 1) * (s / 2 - r) * 0.75, y = s / 2 + rand(-1, 1) * (s / 2 - r) * 0.75;
+    const grd = g.createRadialGradient(x, y, 0, x, y, r);
+    grd.addColorStop(0, `rgba(255,255,255,${rand(0.05, 0.14)})`); grd.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grd; g.fillRect(0, 0, s, s);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const softDot = glowTexture();
+
+/* ================= starfield (whole journey) ================= */
+const uTime = { value: 0 };
+function pointsMaterial(extra = '') {
+  return new THREE.ShaderMaterial({
+    uniforms: { uTime, uPR: { value: renderer ? renderer.getPixelRatio() : 1 } },
+    vertexShader: `
+      attribute float aSize; attribute float aPhase; uniform float uTime, uPR; varying vec3 vColor; varying float vA;
+      void main(){ vColor = color; vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = aSize * uPR * (220.0 / -mv.z); vA = 0.55 + 0.45 * sin(uTime * 1.7 + aPhase);
+        gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying vec3 vColor; varying float vA;
+      void main(){ float d = length(gl_PointCoord - 0.5); float a = pow(smoothstep(0.5, 0.0, d), 1.8); gl_FragColor = vec4(vColor, a * vA); }`,
+    vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  });
+}
+{
+  const n = mobile ? 9000 : 22000, len = SEG * (N + 1) + 300;
+  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n), phase = new Float32Array(n);
+  const tint = [new THREE.Color('#ffffff'), new THREE.Color('#bcd4ff'), new THREE.Color('#ffd9b0'), new THREE.Color('#9fb6ff')];
+  for (let i = 0; i < n; i++) {
+    const z = 80 - Math.random() * len;
+    const c = path.getPointAt(Math.min(Math.max(-z / (SEG * (N + 1)), 0), 1));
+    const ang = Math.random() * Math.PI * 2, rad = 18 + Math.pow(Math.random(), 0.6) * 380;
+    pos.set([c.x + Math.cos(ang) * rad, c.y + Math.sin(ang) * rad * 0.7, z], i * 3);
+    const t = tint[(Math.random() * tint.length) | 0]; col.set([t.r, t.g, t.b], i * 3);
+    size[i] = Math.random() < 0.04 ? rand(4, 7) : rand(0.8, 2.6); phase[i] = rand(0, 6.28);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('aSize', new THREE.BufferAttribute(size, 1)); g.setAttribute('aPhase', new THREE.BufferAttribute(phase, 1));
+  scene.add(new THREE.Points(g, pointsMaterial()));
+}
+
+/* ================= nebula clouds ================= */
+const clouds = [];
+{
+  const tex = cloudTexture();
+  const palette = ['#5b3cff', '#ff6a3d', '#1fb6ff', '#b13cff', '#ff9f43'];
+  const add = (p, sz, color, op) => {
+    const m = new THREE.SpriteMaterial({ map: tex, color, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending, rotation: rand(0, 6.28) });
+    const s = new THREE.Sprite(m); s.position.copy(p); s.scale.setScalar(sz); s.userData.spin = rand(-0.03, 0.03);
+    scene.add(s); clouds.push(s);
+  };
+  // dense nebula around the About stop, lighter wisps everywhere else
+  const a = anchor(stopIndex('about'), 0.3, 40);
+  for (let i = 0; i < (mobile ? 22 : 40); i++) add(a.clone().add(new THREE.Vector3(rand(-90, 90), rand(-50, 50), rand(-90, 60))), rand(70, 190), palette[i % 3 === 0 ? 3 : i % 2], rand(0.035, 0.08));
+  for (let i = 0; i < (mobile ? 18 : 34); i++) {
+    const p = path.getPointAt(Math.random()).add(new THREE.Vector3(rand(-1, 1) * rand(60, 220), rand(-90, 90), rand(-60, 60)));
+    add(p, rand(90, 240), palette[(Math.random() * palette.length) | 0], rand(0.02, 0.05));
+  }
+  // hero backdrop glow far ahead
+  add(path.getPointAt(T(0.5 + 0.55)).add(new THREE.Vector3(30, 10, -40)), 260, '#3a2bff', 0.08);
+  add(path.getPointAt(T(0.5 + 0.6)).add(new THREE.Vector3(-20, -14, -60)), 220, '#ff6a3d', 0.05);
+}
+
+/* ================= TicketRush arena: a live flash sale ================= */
+const arena = { group: new THREE.Group(), states: null, timers: null, avail: [], sold: 0, held: 0, released: 0, resetAt: 0 };
+{
+  const seats = [];
+  const rows = 16;
+  for (let r = 0; r < rows; r++) {
+    const radius = 11 + r * 1.05, y = r * 0.62;
+    const n = Math.floor((Math.PI * 2 * radius) / 0.92);
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2;
+      if (Math.abs(Math.sin(a * 4)) < 0.07) continue; // aisles
+      seats.push([Math.cos(a) * radius, y, Math.sin(a) * radius]);
+    }
+  }
+  const count = seats.length;
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.56, 0.32, 0.56), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), count);
+  const d = new THREE.Object3D();
+  seats.forEach((p, i) => { d.position.set(...p); d.lookAt(0, p[1], 0); d.updateMatrix(); mesh.setMatrixAt(i, d.matrix); });
+  arena.mesh = mesh; arena.count = count;
+  arena.states = new Uint8Array(count); arena.timers = new Float32Array(count);
+  arena.colors = { avail: new THREE.Color('#141c3c'), held: new THREE.Color('#FFC98A'), sold: new THREE.Color('#5b86f0').multiplyScalar(0.8) };
+  for (let i = 0; i < count; i++) { mesh.setColorAt(i, arena.colors.avail); arena.avail.push(i); }
+  arena.group.add(mesh);
+  // stage + glow
+  const stage = new THREE.Mesh(new THREE.CircleGeometry(7.5, 64), new THREE.MeshBasicMaterial({ color: new THREE.Color('#7CC4FF').multiplyScalar(0.18), toneMapped: false }));
+  stage.rotation.x = -Math.PI / 2; stage.position.y = -0.2; arena.group.add(stage);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(7.5, 7.8, 96), new THREE.MeshBasicMaterial({ color: new THREE.Color('#7CC4FF').multiplyScalar(2), toneMapped: false, side: THREE.DoubleSide }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = -0.1; arena.group.add(ring);
+  const beam = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot, color: '#7CC4FF', transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }));
+  beam.scale.set(16, 16, 1); arena.group.add(beam);
+  const i = stopIndex('ticketrush');
+  arena.group.position.copy(anchor(i, 0.24, 30, -6));
+  arena.group.lookAt(lingerPoint(i)); arena.group.rotateX(0.62); arena.group.scale.setScalar(mobile ? 0.75 : 1);
+  scene.add(arena.group);
+}
+function stepArena(dt, now) {
+  const { states, timers, avail, mesh, colors, count } = arena;
+  if (arena.resetAt && now > arena.resetAt) {
+    for (let i = 0; i < count; i++) { states[i] = 0; mesh.setColorAt(i, colors.avail); }
+    arena.avail = Array.from({ length: count }, (_, k) => k); arena.sold = arena.held = 0; arena.resetAt = 0;
+  }
+  // a sale opens with a rush, then tails off as seats run out
+  const left = arena.avail.length / count;
+  const rate = arena.resetAt ? 0 : Math.floor((6 + 40 * left * left) * dt * 60 * 0.25);
+  for (let k = 0; k < rate && arena.avail.length; k++) {
+    const j = (Math.random() * arena.avail.length) | 0, s = arena.avail[j];
+    arena.avail[j] = arena.avail[arena.avail.length - 1]; arena.avail.pop();
+    states[s] = 1; timers[s] = now + rand(0.5, 2.2); mesh.setColorAt(s, colors.held); arena.held++;
+  }
+  for (let s = 0; s < count; s++) {
+    if (states[s] !== 1 || now < timers[s]) continue;
+    arena.held--;
+    if (Math.random() < 0.86) { states[s] = 2; mesh.setColorAt(s, colors.sold); arena.sold++; }
+    else { states[s] = 0; mesh.setColorAt(s, colors.avail); arena.avail.push(s); arena.released++; } // payment failed: saga releases the seat
+  }
+  if (!arena.resetAt && arena.sold > count * 0.97) arena.resetAt = now + 2.5;
+  mesh.instanceColor.needsUpdate = true;
+}
+
+/* ================= project star systems ================= */
+const systems = [];
+{
+  const i = stopIndex('work');
+  const g = new THREE.Group();
+  g.position.copy(anchor(i, 0.24, 30, 0)); g.lookAt(lingerPoint(i)); scene.add(g);
+  const colors = ['#7CC4FF', '#FFB870', '#B98CFF'];
+  [[-6, 12, 0], [8, -1, -6], [-4, -14, 4]].forEach((p, k) => {
+    const s = new THREE.Group(); s.position.set(...p);
+    const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot, color: colors[k], transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    core.material.opacity = 0.6; core.scale.setScalar(5); s.add(core);
+    const hot = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot, color: '#ffffff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    hot.scale.setScalar(2.2); s.add(hot);
+    for (let o = 0; o < 3; o++) {
+      const r = 5 + o * 2.6;
+      const curve = new THREE.EllipseCurve(0, 0, r, r * 0.42, 0, Math.PI * 2);
+      const geo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(128).map((v) => new THREE.Vector3(v.x, v.y, 0)));
+      const line = new THREE.LineLoop(geo, new THREE.LineBasicMaterial({ color: colors[k], transparent: true, opacity: 0.28 - o * 0.06, blending: THREE.AdditiveBlending }));
+      line.rotation.z = k * 0.6 + o * 0.25; s.add(line);
+      const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot, color: colors[k], transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+      moon.scale.setScalar(1.3); moon.userData = { r, speed: rand(0.25, 0.6) * (o % 2 ? -1 : 1), off: rand(0, 6), rot: line.rotation.z };
+      s.add(moon); s.userData.moons = (s.userData.moons || []).concat(moon);
+    }
+    s.userData.core = core; s.userData.base = 5; g.add(s); systems.push(s);
+  });
+}
+let hotSystem = -1;
+document.querySelectorAll('[data-star]').forEach((el) => {
+  el.addEventListener('pointerenter', () => { hotSystem = +el.dataset.star; });
+  el.addEventListener('pointerleave', () => { hotSystem = -1; });
+});
+
+/* ================= skills constellation ================= */
+const labelsEl = document.getElementById('labels');
+const labels = [];
+const constellation = new THREE.Group();
+{
+  const i = stopIndex('skills');
+  constellation.position.copy(anchor(i, 0.26, 24, 2)); constellation.lookAt(lingerPoint(i)); scene.add(constellation);
+  const groups = [
+    ['DevOps', [-26, 12, 0], ['CI/CD', 'Docker', 'Kubernetes', 'AWS EKS', 'Helm', 'ArgoCD']],
+    ['MERN', [18, 17, -8], ['MongoDB', 'Express', 'React', 'Node.js']],
+    ['Java & Spring', [-14, -15, 6], ['Java', 'Spring', 'LLD', 'Design patterns']],
+    ['Python', [24, -10, 4], ['Python', 'Automation', 'Sockets']],
+    ['GenAI', [2, 2, -14], ['LLM apps', 'Prompting']],
+  ];
+  const pts = [], cols = [], sizes = [], phases = [], segs = [];
+  const ion = new THREE.Color('#7CC4FF'), white = new THREE.Color('#ffffff');
+  for (const [hub, c, skills] of groups) {
+    const hubV = new THREE.Vector3(...c);
+    pts.push(hubV); cols.push(ion); sizes.push(14); phases.push(rand(0, 6));
+    labels.push({ v: hubV, text: hub, hub: true });
+    let prev = hubV;
+    skills.forEach((s, k) => {
+      const a = (k / skills.length) * Math.PI * 2 + rand(-0.3, 0.3), r = rand(6, 10);
+      const v = new THREE.Vector3(c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r * 0.8, c[2] + rand(-5, 5));
+      pts.push(v); cols.push(white); sizes.push(rand(6, 8)); phases.push(rand(0, 6));
+      segs.push(hubV, v); if (k > 0) segs.push(prev, v); prev = v;
+      labels.push({ v, text: s });
+    });
+  }
+  const g = new THREE.BufferGeometry().setFromPoints(pts);
+  g.setAttribute('color', new THREE.Float32BufferAttribute(cols.flatMap((c) => [c.r, c.g, c.b]), 3));
+  g.setAttribute('aSize', new THREE.Float32BufferAttribute(sizes, 1));
+  g.setAttribute('aPhase', new THREE.Float32BufferAttribute(phases, 1));
+  constellation.add(new THREE.Points(g, pointsMaterial()));
+  constellation.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(segs),
+    new THREE.LineBasicMaterial({ color: '#7CC4FF', transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending })));
+  for (const l of labels) { const s = document.createElement('span'); s.textContent = l.text; if (l.hub) s.className = 'hub'; labelsEl.appendChild(s); l.el = s; }
+}
+
+/* ================= black hole ================= */
+const hole = new THREE.Group();
+let diskMat, inflowMat;
+{
+  const i = stopIndex('pull');
+  hole.position.copy(anchor(i, 0.26, 28, 0)); hole.lookAt(lingerPoint(i)); scene.add(hole);
+  const tilt = new THREE.Group(); tilt.rotation.set(-1.28, 0, 0.18); hole.add(tilt);
+  hole.add(new THREE.Mesh(new THREE.SphereGeometry(6.5, 64, 64), new THREE.MeshBasicMaterial({ color: 0x000000 })));
+  diskMat = new THREE.ShaderMaterial({
+    uniforms: { uTime },
+    vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `
+      uniform float uTime; varying vec2 vP;
+      float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+      float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ v += a*n(p); p *= 2.1; a *= 0.5; } return v; }
+      void main(){
+        float r = length(vP); float t = clamp((r - 8.0) / 16.0, 0.0, 1.0);
+        float ang = uTime * 1.6 / pow(r * 0.18, 1.5); float c = cos(ang), s = sin(ang);
+        vec2 q = mat2(c, -s, s, c) * vP;
+        float gas = fbm(q * 0.32) * 0.7 + fbm(q * 1.1) * 0.5;
+        float heat = pow(1.0 - t, 2.2);
+        float edge = smoothstep(0.0, 0.06, t) * (1.0 - smoothstep(0.7, 1.0, t));
+        float beam = 1.0 + 0.7 * (vP.x / r);
+        vec3 col = mix(vec3(1.0, 0.35, 0.08), vec3(1.0, 0.92, 0.8), heat);
+        float I = edge * (0.25 + heat * 1.6) * (0.4 + gas) * beam;
+        gl_FragColor = vec4(col * min(I, 1.4) * 0.5, I);
+      }`,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+  });
+  tilt.add(new THREE.Mesh(new THREE.RingGeometry(8, 24, 256, 1), diskMat));
+  // lensed halo of the far side, bent up around the shadow
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(0.56, [[0, 0], [0.12, 0.95], [0.35, 0.25], [1, 0]]), color: '#ffb070', transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false }));
+  halo.scale.setScalar(31); hole.add(halo);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot, color: '#ff8a3d', transparent: true, opacity: 0.09, blending: THREE.AdditiveBlending, depthWrite: false }));
+  glow.scale.setScalar(60); hole.add(glow);
+  // matter spiralling in
+  const n = mobile ? 1500 : 3500;
+  const r0 = new Float32Array(n), a0 = new Float32Array(n), y0 = new Float32Array(n), pos = new Float32Array(n * 3);
+  for (let k = 0; k < n; k++) { r0[k] = rand(8.5, 32); a0[k] = rand(0, 6.28); y0[k] = rand(-0.5, 0.5); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aR', new THREE.BufferAttribute(r0, 1)); g.setAttribute('aA', new THREE.BufferAttribute(a0, 1)); g.setAttribute('aY', new THREE.BufferAttribute(y0, 1));
+  inflowMat = new THREE.ShaderMaterial({
+    uniforms: { uTime, uPR: { value: renderer ? renderer.getPixelRatio() : 1 } },
+    vertexShader: `attribute float aR, aA, aY; uniform float uTime, uPR; varying float vH;
+      void main(){ float life = fract(uTime * 0.05 + aA * 0.159); float r = mix(aR, 7.6, life * life);
+        float a = aA + uTime * 2.2 / pow(r * 0.2, 1.5); vH = 1.0 - (r - 7.6) / 24.0;
+        vec4 mv = modelViewMatrix * vec4(cos(a) * r, sin(a) * r, aY * r * 0.06, 1.0);
+        gl_PointSize = (1.2 + vH * 2.0) * uPR * (220.0 / -mv.z); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying float vH; void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d);
+        gl_FragColor = vec4(mix(vec3(1.0, 0.45, 0.15), vec3(1.0, 0.95, 0.85), vH) * a * 0.55, a); }`,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  });
+  tilt.add(new THREE.Points(g, inflowMat));
+}
+
+/* ================= final galaxy ================= */
+const galaxy = new THREE.Group();
+{
+  const i = stopIndex('contact');
+  galaxy.position.copy(anchor(i, 0.5, 34, -14)); galaxy.lookAt(lingerPoint(i)); galaxy.rotateX(-1.05); scene.add(galaxy);
+  const n = mobile ? 26000 : 70000, R = 70, arms = 3;
+  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n), phase = new Float32Array(n);
+  const inC = new THREE.Color('#ffd6a8'), outC = new THREE.Color('#5c7cff'), c = new THREE.Color();
+  for (let k = 0; k < n; k++) {
+    const r = Math.pow(Math.random(), 1.6) * R, br = ((k % arms) / arms) * Math.PI * 2, spin = r * 0.07;
+    const j = () => Math.pow(Math.random(), 3) * (Math.random() < 0.5 ? 1 : -1) * 0.38 * r;
+    pos.set([Math.cos(br + spin) * r + j(), Math.sin(br + spin) * r + j(), j() * 0.25], k * 3);
+    c.copy(inC).lerp(outC, r / R); col.set([c.r, c.g, c.b], k * 3);
+    size[k] = rand(0.8, 2.2); phase[k] = rand(0, 6.28);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('aSize', new THREE.BufferAttribute(size, 1)); g.setAttribute('aPhase', new THREE.BufferAttribute(phase, 1));
+  galaxy.add(new THREE.Points(g, pointsMaterial()));
+  const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot, color: '#ffd6a8', transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false }));
+  core.scale.setScalar(26); galaxy.add(core);
+}
+
+/* ================= scroll -> camera ================= */
+// Each section owns one path segment. Inside it the camera rushes in, lingers mid-section, then rushes on.
+let bounds = [];
+function measure() {
+  const vh = innerHeight;
+  // each section takes over the camera as it scrolls into view; the last one is centred on the end of the page
+  const starts = stops.map((s, i) => (i === 0 ? -vh / 2 : s.offsetTop - vh * 0.75));
+  const maxY = document.documentElement.scrollHeight - vh;
+  bounds = starts.map((a, i) => [a, i < N - 1 ? starts[i + 1] : 2 * maxY - a]);
+}
+measure();
+const smooth = (x) => x * x * (3 - 2 * x);
+function stopProgress(u, L) {
+  const A = Math.min(innerHeight * 0.9, L * 0.4);
+  if (u <= A) return 0.45 * smooth(u / A);
+  if (u >= L - A) return 0.55 + 0.45 * smooth((u - (L - A)) / A);
+  return 0.45 + 0.1 * ((u - A) / (L - 2 * A));
+}
+function scrollToT(y) {
+  for (let i = 0; i < N; i++) {
+    const [a, b] = bounds[i];
+    if (y < b || i === N - 1) return T(i + stopProgress(Math.min(Math.max(y - a, 0), b - a), b - a));
+  }
+  return 0;
+}
+
+/* ================= intro + loop ================= */
+let tCam = scrollToT(scrollY), intro = { z: 140, fov: 105 };
+const look = new THREE.Vector3(), tmp = new THREE.Vector3(), proj = new THREE.Vector3();
+const progressEl = document.querySelector('.progress');
+const navLinks = [...document.querySelectorAll('.nav ul a')];
+let last = performance.now(), velocity = 0;
+if (lenis) lenis.on('scroll', (e) => { velocity = e.velocity; });
+
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.05); last = now;
+  uTime.value = now / 1000;
+  const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+  progressEl.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+  tCam += (scrollToT(y) - tCam) * (reduced ? 1 : 1 - Math.exp(-dt * 4.5));  // time-based, same feel at any frame rate
+  const ease = 1 - Math.exp(-dt * 3); mouse.sx += (mouse.x - mouse.sx) * ease; mouse.sy += (mouse.y - mouse.sy) * ease;
+
+  const p = path.getPointAt(Math.min(tCam, 0.999));
+  path.getPointAt(Math.min(tCam + 0.012, 1), look);
+  camera.position.copy(p).add(tmp.set(mouse.sx * 3.2, -mouse.sy * 2.2, intro.z));
+  look.x += mouse.sx * 6; look.y -= mouse.sy * 4;
+  camera.lookAt(look);
+  const speedFov = reduced ? 0 : Math.min(Math.abs(velocity) * 0.35, 16);
+  camera.fov += ((intro.fov + speedFov) - camera.fov) * 0.08; camera.updateProjectionMatrix();
+  velocity *= 0.9;
+
+  // living scene
+  clouds.forEach((c) => { c.material.rotation += c.userData.spin * dt; });
+  const near = (o, d) => camera.position.distanceTo(o.getWorldPosition(tmp)) < d;
+  if (near(arena.group, 360)) { stepArena(dt, now / 1000); arena.group.rotation.y += 0; arena.mesh.rotation.y += dt * 0.05; }
+  systems.forEach((s, k) => {
+    const want = s.userData.base * (hotSystem === k ? 1.7 : 1);
+    s.userData.core.scale.setScalar(THREE.MathUtils.lerp(s.userData.core.scale.x, want, 0.1));
+    s.userData.moons.forEach((m) => { const a = uTime.value * m.userData.speed + m.userData.off, r = m.userData.r;
+      const x = Math.cos(a) * r, yy = Math.sin(a) * r * 0.42, c = Math.cos(m.userData.rot), sn = Math.sin(m.userData.rot);
+      m.position.set(x * c - yy * sn, x * sn + yy * c, 0); });
+  });
+  constellation.rotation.z = Math.sin(uTime.value * 0.15) * 0.05;
+  galaxy.rotation.z += dt * 0.03;
+
+  // project skill labels while the constellation is near
+  const showLabels = !mobile && near(constellation, 230);
+  labelsEl.style.opacity = showLabels ? 1 : 0;
+  if (showLabels) {
+    const w = innerWidth, h = innerHeight;
+    for (const l of labels) {
+      proj.copy(l.v).applyMatrix4(constellation.matrixWorld).project(camera);
+      const vis = proj.z < 1;
+      l.el.style.transform = `translate(${(proj.x * 0.5 + 0.5) * w + (l.hub ? -10 : 9)}px, ${(-proj.y * 0.5 + 0.5) * h - (l.hub ? 26 : 8)}px)`;
+      l.el.style.visibility = vis ? 'visible' : 'hidden';
+    }
+  }
+
+  // nav highlight
+  const mid = y + innerHeight / 2;
+  navLinks.forEach((a) => { const s = document.querySelector(a.getAttribute('href')); a.classList.toggle('on', s.offsetTop <= mid && s.offsetTop + s.offsetHeight > mid); });
+
+  if (composer) composer.render();
+  requestAnimationFrame(frame);
+}
+
+function resize() {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  if (renderer) { renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); }
+  measure();
+}
+addEventListener('resize', resize);
+
+/* ================= text: split words, reveal on scroll ================= */
+document.querySelectorAll('[data-split]').forEach((el) => {
+  el.setAttribute('aria-label', el.textContent);
+  el.innerHTML = el.textContent.split(' ').map((w) => `<span class="w" aria-hidden="true"><span>${w}</span></span>`).join(' ');
+});
+const nameEl = document.querySelector('.name');
+nameEl.innerHTML = [...nameEl.textContent].map((c) => `<span class="ch" aria-hidden="true">${c}</span>`).join('');
+
+function reveals() {
+  if (reduced) return;
+  document.querySelectorAll('[data-split]').forEach((el) => {
+    gsap.from(el.querySelectorAll('.w > span'), { yPercent: 115, rotate: 4, duration: 1.1, ease: 'expo.out', stagger: 0.06,
+      scrollTrigger: { trigger: el, start: 'top 85%' } });
+  });
+  document.querySelectorAll('[data-fade]').forEach((el) => {
+    if (el.closest('#hero')) return;
+    gsap.to(el, { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
+  });
+}
+
+/* ================= cursor + magnetic buttons ================= */
+if (matchMedia('(pointer: fine)').matches && !reduced) {
+  const dot = document.querySelector('.cursor'), ring = document.querySelector('.cursor-ring');
+  const pos = { x: innerWidth / 2, y: innerHeight / 2 }, rp = { ...pos };
+  addEventListener('pointermove', (e) => { pos.x = e.clientX; pos.y = e.clientY; dot.style.transform = `translate(${pos.x}px, ${pos.y}px) translate(-50%, -50%)`; });
+  gsap.ticker.add(() => { rp.x += (pos.x - rp.x) * 0.16; rp.y += (pos.y - rp.y) * 0.16; ring.style.transform = `translate(${rp.x}px, ${rp.y}px) translate(-50%, -50%)`; });
+  document.querySelectorAll('a, button, .project').forEach((el) => {
+    el.addEventListener('pointerenter', () => ring.classList.add('hover'));
+    el.addEventListener('pointerleave', () => ring.classList.remove('hover'));
+  });
+  document.querySelectorAll('.btn').forEach((b) => {
+    b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect();
+      gsap.to(b, { x: (e.clientX - r.left - r.width / 2) * 0.25, y: (e.clientY - r.top - r.height / 2) * 0.35, duration: 0.4, ease: 'power3.out' }); });
+    b.addEventListener('pointerleave', () => gsap.to(b, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, 0.4)' }));
+  });
+}
+
+/* ================= copy email ================= */
+document.getElementById('copy-email').addEventListener('click', async () => {
+  const label = document.getElementById('copy-label');
+  try { await navigator.clipboard.writeText('shreeshas92006@gmail.com'); label.textContent = 'Copied'; }
+  catch { label.textContent = 'shreeshas92006@gmail.com'; }
+  setTimeout(() => { label.textContent = 'Copy email'; }, 1800);
+});
+
+/* ================= sim counters ================= */
+const sSold = document.getElementById('s-sold'), sHeld = document.getElementById('s-held'), sRel = document.getElementById('s-rel');
+setInterval(() => { sSold.textContent = arena.sold.toLocaleString('en-US'); sHeld.textContent = arena.held; sRel.textContent = arena.released.toLocaleString('en-US'); }, 120);
+
+/* ================= start ================= */
+async function start() {
+  await (document.fonts ? document.fonts.ready : Promise.resolve());
+  target = 100;
+  if (renderer) requestAnimationFrame(frame);
+  await new Promise((r) => setTimeout(r, reduced ? 50 : 650));
+  const tl = gsap.timeline({ defaults: { ease: 'expo.inOut' } });
+  tl.to('.loader', { yPercent: -100, duration: reduced ? 0.01 : 1.3 })
+    .to(intro, { z: 0, fov: 60, duration: reduced ? 0.01 : 2.4, ease: 'expo.out' }, '<0.2')
+    .from('.name .ch', { yPercent: 110, opacity: 0, duration: 1.4, ease: 'expo.out', stagger: 0.05 }, '<0.3')
+    .to('#hero [data-fade]', { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out', stagger: 0.1 }, '<0.5')
+    .add(() => { document.body.classList.remove('loading'); document.querySelector('.loader').remove(); if (lenis) lenis.start(); measure(); ScrollTrigger.refresh(); reveals(); });
+  if (reduced) document.querySelectorAll('[data-fade]').forEach((el) => { el.style.opacity = 1; el.style.transform = 'none'; });
+}
+start();
 </script>
 </body>
 </html>
